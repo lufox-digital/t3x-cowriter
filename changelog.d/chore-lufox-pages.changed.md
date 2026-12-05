@@ -1,0 +1,1 @@
+- The DDEV landing page uses the Lufox design: Lufox logo, colours, Manrope and IBM Plex fonts, Material Symbols icons, and a footer with links to the Lufox imprint and privacy policy.
