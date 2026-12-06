@@ -118,8 +118,8 @@
         "ci:rector": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then rector process --config Build/rector.php \"$@\"; else ./Build/Scripts/runTests.sh -s rector \"$@\"; fi' --",
         "ci:security": "composer audit",
         "ci:test:php:cgl": [
-            "@ci:test:changelog",
-            "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --config Build/.php-cs-fixer.dist.php --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --"
+            "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --config Build/.php-cs-fixer.dist.php --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --",
+            "@ci:test:changelog"
         ],
         "ci:test:php:lint": [
             "phplint --configuration Build/.phplint.yml"
