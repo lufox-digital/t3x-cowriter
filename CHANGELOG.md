@@ -21,7 +21,7 @@ Releases before the switch keep their original format below.
 - The OpenSSF Scorecard badge and viewer link point to `lufox-digital`, where the current Scorecard results are published.
 - `ext_emconf.php` and `composer.json` name Lufox Digital GmbH as author and company instead of Netresearch DTT GmbH, with `lufox.de` addresses and homepage, so TER shows the new company ([#311](https://github.com/lufox-digital/t3x-cowriter/pull/311)).
 - `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from the origin remote's host, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
-- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning, or a failure when a CI job runs `run-shipped-checkpoints`) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
 
 ### Removed
 
