@@ -10,6 +10,27 @@ Releases before the switch keep their original format below.
 
 ## [Unreleased]
 
+## [3.28.12] - 2026-12-09
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The backend icons use the Lufox blue `#2563EB` instead of the Netresearch teal `#2F99A4`. `ModuleIcon.svg` reads the accent colour from `--lx-icon-accent` instead of `--nr-icon-accent`; the other icons have fixed blue fills.
+- The DDEV landing page uses the Lufox design: Lufox logo, colours, Manrope and IBM Plex fonts, Material Symbols icons, and a footer with links to the Lufox imprint and privacy policy.
+- The copyright lines in the file headers of test fixtures name Lufox Digital GmbH.
+- The OpenSSF Scorecard badge and viewer link point to `lufox-digital`, where the current Scorecard results are published.
+- `ext_emconf.php` names Team der Lufox Digital GmbH as the author and Lufox Digital GmbH as the company, and `composer.json` lists Lufox and Lufox Digital GmbH as authors with `lufox.de` addresses and homepage, instead of Netresearch DTT GmbH, so TER shows the new company ([#311](https://github.com/lufox-digital/t3x-cowriter/pull/311)).
+- `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from `PLATFORM`, then from the CI variables (`GITHUB_ACTIONS`, `GITLAB_CI`), then from the origin remote's host, then from the CI configuration in the repository, and is GitHub when none of these names one, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
+- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning, or a failure when a CI job runs `run-shipped-checkpoints`) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+
+### Removed
+
+- The `CLAUDE.md` files (symlinks to `AGENTS.md`) are no longer in the repository or the release archive. `AGENTS.md` replaces them.
+
+### Fixed
+
+- `composer ci:test:php:cgl` runs the code-style check before the changelog fragment check. Outside CI and Docker (`CI` unset, no `/.dockerenv`), the code-style check runs through `Build/Scripts/runTests.sh`, which installs the dependencies first, so a fresh clone without `composer install` no longer exits with 127. With `CI` set or inside Docker, the command calls `php-cs-fixer` directly and still needs `composer install` first.
+
 ## 3.28.11 (2026-11-25)
 
 ### BUGFIX
