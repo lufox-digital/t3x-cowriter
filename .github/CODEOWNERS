@@ -1,21 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 
-# CODEOWNERS for t3x-cowriter
-# These owners will be requested for review when someone opens a pull request.
-
-# Default owners for everything in the repo
-* @lufox-digital/typo3
-
-# PHP backend code
-/Classes/ @lufox-digital/typo3
-/Configuration/ @lufox-digital/typo3
-
-# JavaScript/CKEditor integration
-/Resources/Public/JavaScript/ @lufox-digital/typo3
-
-# CI/CD workflows
-/.github/ @lufox-digital/typo3
-
-# Documentation
-/Documentation/ @lufox-digital/typo3
+# No path has an owner here, so no person or team is requested automatically.
+# To ask for a review, name a person on the pull request.
