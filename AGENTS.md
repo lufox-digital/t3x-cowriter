@@ -65,7 +65,8 @@ All files in `.github/workflows/` are thin callers of `lufox-digital/typo3-ci-wo
 | File | Purpose |
 |------|---------|
 | `ci.yml` | Test matrix PHP 8.2–8.6 × TYPO3 ^13.4/^14.3 incl. functional tests (SQLite), one functional cell on MariaDB (PHP 8.4, TYPO3 ^14.3), coverage upload |
-| `checks.yml` | Composer audit + Opengrep, betterleaks, zizmor, fuzz, license check, CodeQL, dependency review, PR quality, Scorecard (push/schedule) |
+| `checks.yml` | Composer audit + Opengrep, betterleaks, zizmor, license check, CodeQL, dependency review, Scorecard (push/schedule); `php-checks` runs no fuzz tests (no `Build/phpunit.xml`) |
+| `pr-quality.yml` | PR size check and auto-approval |
 | `testing.yml` | Extended testing (shared extended-testing reusable) |
 | `docs.yml` | TYPO3 documentation rendering |
 | `release.yml` | TYPO3 extension release + TER publish |
