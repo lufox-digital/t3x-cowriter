@@ -1128,6 +1128,12 @@ describe('CowriterDialog', () => {
 
             document.querySelector('[name="reset"]').click();
             expect(preview.textContent).toBe('the whole field');
+            // The preview follows the scope again.
+            for (const [scope, text] of [['selection', 'one paragraph'], ['text', 'the whole field']]) {
+                scopeSelect.value = scope;
+                scopeSelect.dispatchEvent(new Event('change'));
+                expect(preview.textContent).toBe(text);
+            }
             document.querySelector('[name="execute"]').click();
             await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(3));
             expect(mockService.executeTask.mock.calls[2][1]).toBe('the whole field');

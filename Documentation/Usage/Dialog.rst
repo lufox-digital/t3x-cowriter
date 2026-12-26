@@ -137,7 +137,8 @@ What you can set
         the cursor, and the existing text stays.
     *   Click :guilabel:`Reset` to clear the result and adjust settings
     *   Click :guilabel:`Execute` again to refine the result (the
-        previous output becomes the new input)
+        previous output becomes the new input, whatever the context scope
+        says; :guilabel:`Reset` starts again from your text)
     *   Click :guilabel:`Cancel` to discard
 
     When a rule of nr-llm, such as a term list, comments on an answer, a
