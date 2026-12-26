@@ -44,7 +44,8 @@ that stopped it is named in the message: change it under
 No tasks configured
 ===================
 
-The writing dialog or the tasks menu shows "No tasks configured":
+The tasks menu shows "No tasks configured", or the writing dialog lists only
+:guilabel:`Custom instruction`:
 
 1.  Create at least one task, see :ref:`configuration-tasks`
 2.  Check under :guilabel:`AI` > :guilabel:`Authoring` > :guilabel:`Tasks` that the
@@ -76,6 +77,5 @@ The button does not recognise images of ``rte_ckeditor_image``
 "Invalid task execution request"
 ================================
 
-The writing dialog refuses saved records of tables other than ``tt_content`` and
-``pages`` (`issue 334 <https://github.com/lufox-digital/t3x-cowriter/issues/334>`__),
-and a text of more than 32,768 characters including its HTML.
+The writing dialog refuses a text of more than 32,768 characters including its
+HTML. Select a part of the text, or shorten it.

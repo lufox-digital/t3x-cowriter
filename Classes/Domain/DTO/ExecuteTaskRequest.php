@@ -80,11 +80,18 @@ final readonly class ExecuteTaskRequest
     ];
 
     /**
-     * Allowed record context tables.
+     * Tables whose records the scopes of {@see self::SCOPES_REQUIRING_RECORD_CONTEXT}
+     * accept. The other scopes take the text from the editor, so they accept
+     * a record of every table.
      *
      * @var list<string>
      */
-    private const ALLOWED_RECORD_TABLES = ['tt_content', 'pages'];
+    private const RECORD_SCOPE_TABLES = ['tt_content', 'pages'];
+
+    /**
+     * A table or field name.
+     */
+    private const IDENTIFIER_PATTERN = '/^[a-z][a-z0-9_]*$/iD';
 
     /**
      * The length step runs from much shorter (-2) to much longer (2); 0 asks
@@ -204,12 +211,13 @@ final readonly class ExecuteTaskRequest
             return false;
         }
 
-        if (in_array($this->contextScope, self::SCOPES_REQUIRING_RECORD_CONTEXT, true) && $this->recordContext === null) {
+        if (in_array($this->contextScope, self::SCOPES_REQUIRING_RECORD_CONTEXT, true)
+            && !in_array($this->recordContext['table'] ?? '', self::RECORD_SCOPE_TABLES, true)) {
             return false;
         }
 
         if ($this->recordContext !== null) {
-            if (!in_array($this->recordContext['table'] ?? '', self::ALLOWED_RECORD_TABLES, true)) {
+            if (preg_match(self::IDENTIFIER_PATTERN, $this->recordContext['table'] ?? '') !== 1) {
                 return false;
             }
 
@@ -218,7 +226,7 @@ final readonly class ExecuteTaskRequest
             }
 
             $rcField = $this->recordContext['field'] ?? '';
-            if ($rcField === '' || preg_match('/^[a-z][a-z0-9_]*$/i', $rcField) !== 1) {
+            if ($rcField === '' || preg_match(self::IDENTIFIER_PATTERN, $rcField) !== 1) {
                 return false;
             }
         }
@@ -283,7 +291,7 @@ final readonly class ExecuteTaskRequest
         $uid   = is_numeric($rc['uid'] ?? null) ? (int) $rc['uid'] : 0;
         $field = is_string($rc['field'] ?? null) ? $rc['field'] : '';
 
-        if ($table === '' || $uid <= 0 || $field === '' || preg_match('/^[a-z][a-z0-9_]*$/i', $field) !== 1) {
+        if ($table === '' || $uid <= 0 || $field === '' || preg_match(self::IDENTIFIER_PATTERN, $field) !== 1) {
             return null;
         }
 

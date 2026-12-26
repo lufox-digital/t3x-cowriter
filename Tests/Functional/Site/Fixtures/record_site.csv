@@ -1,0 +1,7 @@
+"pages"
+,"uid","pid","title","slug","is_siteroot","doktype"
+,1,0,"Home","/",1,1
+,2,1,"Products","/products",0,1
+"sys_category"
+,"uid","pid","title"
+,7,2,"Chairs"

@@ -17,7 +17,7 @@ prompts or your own instruction.
     :guilabel:`Cowriter - AI text completion` (typewriter)
 :After the installation: Appears when the :ref:`RTE preset <configuration-rte>` is
     set
-:Needs: A text model and at least one :ref:`content task <configuration-tasks>`
+:Needs: A text model. :ref:`Content tasks <configuration-tasks>` are optional
 :Setup: :ref:`Configuration of the writing dialog <configuration-dialog>`
 
 1.  Open a content element and place the cursor in its rich text field
@@ -44,7 +44,8 @@ What you can set
     for a teaser". The description below the menu says what the task does. Its
     instruction appears in the field :guilabel:`Instruction`, where you can
     change it for this request. :guilabel:`Custom instruction` starts with an
-    empty field.
+    empty field. Without a content task, the list holds only
+    :guilabel:`Custom instruction` and your saved prompts.
 
 **Saved prompts**
     Below the instruction, :guilabel:`Save as prompt` stores the current
@@ -102,26 +103,24 @@ What you can set
 
     *   **Selection** — only the highlighted text (pre-selected when
         you have a selection)
-    *   **Full content** — the entire editor content. It needs an empty
-        selection: while text is selected, the AI receives only the
-        selection (`issue 338 <https://github.com/lufox-digital/t3x-cowriter/issues/338>`__).
+    *   **Full content** — the entire editor content, also while text is
+        selected. :guilabel:`Insert` still replaces only the text you had
+        selected.
     *   **Content element** — header, subheader and text of this element
     *   **Page content** — the same three fields of up to 50 visible elements
         on the page
     *   **Parent page** / **Grandparent page** — also the content of the page
         above, or of the two pages above
 
-    The last four need a saved content element and are disabled when the
+    The last four need a saved content element. They are disabled for a new
+    element, for a record of another table such as a news record, and when the
     record cannot be detected.
 
 **Reference pages** (optional)
     Add up to 10 pages whose content the AI receives as reference material.
     Search by title or UID, and enter how the page relates to your text, for
-    example "style guide". Reference pages are used only with the scopes
-    :guilabel:`Content element`, :guilabel:`Page content`,
-    :guilabel:`Parent page` and :guilabel:`Grandparent page`. With
-    :guilabel:`Selection` and :guilabel:`Full content` they are ignored
-    (`issue 335 <https://github.com/lufox-digital/t3x-cowriter/issues/335>`__).
+    example "style guide". They work with every context scope. The AI receives
+    header, subheader and text of up to 50 visible elements of each page.
 
 **Instruction**
     The instruction the AI follows. Change it or add rules for this request,
@@ -138,7 +137,8 @@ What you can set
         the cursor, and the existing text stays.
     *   Click :guilabel:`Reset` to clear the result and adjust settings
     *   Click :guilabel:`Execute` again to refine the result (the
-        previous output becomes the new input)
+        previous output becomes the new input, whatever the context scope
+        says; :guilabel:`Reset` starts again from your text)
     *   Click :guilabel:`Cancel` to discard
 
     When a rule of nr-llm, such as a term list, comments on an answer, a
@@ -172,17 +172,11 @@ Tasks menu
 The button :guilabel:`Cowriter - Tasks` (document icon) lists the same tasks as the
 dialog. A click on a task opens the dialog with this task chosen; check the
 instruction and click :guilabel:`Execute`. The list is loaded once per editing
-session: reload the page to see a new task.
+session: reload the page to see a new task. Without a content task, the button
+shows a notice that says how an administrator creates tasks.
 
 Known limits
 ============
 
 *   The text for the model can have up to 32,768 characters including its HTML.
     The dialog refuses a longer text: select a part of it.
-*   In a **saved** record of another table than content elements and pages, for
-    example a news record or an accordion item, the dialog answers "Invalid
-    task execution request." (`issue 334 <https://github.com/lufox-digital/t3x-cowriter/issues/334>`__). Translation and inline suggestions
-    work there.
-*   Without an active content task the dialog shows only the notice "No tasks
-    configured", also for your own instruction and saved prompts
-    (`issue 337 <https://github.com/lufox-digital/t3x-cowriter/issues/337>`__).

@@ -222,10 +222,6 @@ export class CowriterDialog {
             );
         }
 
-        if (tasks.length === 0) {
-            return this._showNoTasksModal();
-        }
-
         return this._showModal(
             tasks, selectedText, fullContent, editorCapabilities, recordContext, preSelectedTaskUid,
             configurationsRequest, styleRequest, promptsRequest,
@@ -834,97 +830,6 @@ export class CowriterDialog {
     }
 
     /**
-     * Show an informational modal when no tasks are configured.
-     *
-     * Guides the user to the LLM Tasks backend module where they can
-     * create or activate cowriter tasks.
-     *
-     * @returns {Promise<DialogResult>} Always rejects (no content to insert)
-     * @private
-     */
-    _showNoTasksModal() {
-        return new Promise((_resolve, reject) => {
-            const container = document.createElement('div');
-            container.className = 'cowriter-dialog';
-
-            const alert = document.createElement('div');
-            alert.className = 'alert alert-info';
-
-            const heading = document.createElement('h4');
-            heading.className = 'alert-heading';
-            heading.textContent = t('ckeditor.tasks.none.title', 'No tasks configured');
-            alert.appendChild(heading);
-
-            const desc = document.createElement('p');
-            desc.textContent = t(
-                'ckeditor.dialog.noTasks.description',
-                'The Cowriter needs at least one active task with '
-                + 'category "content" to work. Tasks define what the AI should '
-                + 'do with your text (e.g., improve, summarize, translate).',
-            );
-            alert.appendChild(desc);
-
-            alert.appendChild(document.createElement('hr'));
-
-            const steps = document.createElement('p');
-            steps.className = 'mb-0';
-            // Each step is a sentence with one bold part, which fills its %s.
-            const stepsLines = [
-                [t('ckeditor.dialog.noTasks.steps', 'To set up tasks:'), null],
-                [
-                    t('ckeditor.dialog.noTasks.step1', '1. Go to %s'),
-                    t('ckeditor.dialog.noTasks.step1.path', 'AI \u2192 Authoring \u2192 Tasks'),
-                ],
-                [t('ckeditor.dialog.noTasks.step2', '2. Create tasks with category %s'), '"content"'],
-                [
-                    t('ckeditor.dialog.noTasks.step3', '3. Make sure they are %s'),
-                    t('ckeditor.dialog.noTasks.step3.active', 'active'),
-                ],
-            ];
-            stepsLines.forEach(([line, bold], i) => {
-                if (i > 0) steps.appendChild(document.createElement('br'));
-                if (bold !== null && line.includes('%s')) {
-                    const [before, ...rest] = line.split('%s');
-                    steps.appendChild(document.createTextNode(before));
-                    const strong = document.createElement('strong');
-                    strong.textContent = bold;
-                    steps.appendChild(strong);
-                    const after = rest.join('%s');
-                    if (after) steps.appendChild(document.createTextNode(after));
-                } else {
-                    steps.appendChild(document.createTextNode(line));
-                }
-            });
-            alert.appendChild(steps);
-
-            container.appendChild(alert);
-
-            const modal = Modal.advanced({
-                title: 'Cowriter',
-                content: container,
-                size: Modal.sizes.small,
-                buttons: [
-                    {
-                        text: t('ckeditor.dialog.button.close', 'Close'),
-                        btnClass: 'btn-default',
-                        name: 'close',
-                        icon: 'actions-close',
-                        trigger: () => {
-                            modal.hideModal();
-                        },
-                    },
-                ],
-            });
-
-            // Handle modal dismissal via Escape key, X button, or Close button
-            modal?.addEventListener?.('typo3-modal-hidden', () => {
-                reject(new Error('User cancelled'));
-                this._restoreFocus();
-            });
-        });
-    }
-
-    /**
      * Build and show the modal dialog.
      *
      * @param {TaskItem[]} tasks
@@ -960,8 +865,19 @@ export class CowriterDialog {
         /** @type {Array<{kind?: string, message?: string}>} the hints of the answer in resultContent */
         let resultHints = [];
         const hasSelection = Boolean(selectedText && selectedText.trim().length > 0);
-        let currentContext = hasSelection ? selectedText : fullContent;
-        const originalContext = currentContext;
+        const scopeSelect = container.querySelector('[data-role="scope-select"]');
+        // "Full content" works on the whole field, every other scope on the
+        // selection when there is one.
+        const worksOnSelection = () => hasSelection && scopeSelect.value !== 'text';
+        const editorText = () => (worksOnSelection() ? selectedText : fullContent);
+        /** @type {string|null} the answer the next request refines; null while there is none */
+        let refinedText = null;
+        let previewShowsEditorText = true;
+        scopeSelect.addEventListener('change', () => {
+            if (previewShowsEditorText) {
+                container.querySelector('[data-role="result-preview"]').textContent = editorText();
+            }
+        });
 
         return new Promise((resolve, reject) => {
             let modal;
@@ -1012,11 +928,12 @@ export class CowriterDialog {
                 container.querySelectorAll('[data-role="run-notice"]').forEach((notice) => notice.remove());
                 resultContent = '';
                 resultHints = [];
-                currentContext = originalContext;
+                refinedText = null;
 
                 const preview = container.querySelector('[data-role="result-preview"]');
                 preview.replaceChildren();
-                preview.textContent = originalContext;
+                preview.textContent = editorText();
+                previewShowsEditorText = true;
                 preview.classList.add('cowriter-result--empty');
 
                 container.querySelector('[data-role="model-info"]').style.display = 'none';
@@ -1029,6 +946,15 @@ export class CowriterDialog {
             const executeTrigger = async () => {
                 if (state === 'loading') return;
 
+                const instructionInput = container.querySelector('[data-role="instruction"]');
+                const instruction = instructionInput.value.trim();
+                if (instruction === '') {
+                    // The browser moves the focus to the field and says that it is empty.
+                    instructionInput.value = '';
+                    instructionInput.reportValidity();
+                    return;
+                }
+
                 state = 'loading';
                 this._setButtonsDisabled(modal, true);
                 this._updateButtonVisibility(modal, 'loading');
@@ -1036,6 +962,8 @@ export class CowriterDialog {
 
                 const preview = container.querySelector('[data-role="result-preview"]');
                 const modelInfo = container.querySelector('[data-role="model-info"]');
+                const inputText = refinedText ?? editorText();
+                previewShowsEditorText = false;
                 preview.replaceChildren();
                 const spinner = document.createElement('span');
                 spinner.className = 'spinner-border spinner-border-sm me-2';
@@ -1051,12 +979,8 @@ export class CowriterDialog {
                     const taskUid = taskSelect.options[taskSelect.selectedIndex]?.dataset.promptUid
                         ? 0
                         : parseInt(taskSelect.value, 10);
-                    const contextScope = container.querySelector('[data-role="scope-select"]').value;
-                    const contextType = hasSelection ? 'selection' : 'content_element';
-                    const instruction = container.querySelector(
-                        '[data-role="instruction"]',
-                    ).value.trim();
-
+                    const contextScope = scopeSelect.value;
+                    const contextType = worksOnSelection() ? 'selection' : 'content_element';
                     const refRows = container.querySelectorAll('[data-role="reference-row"]');
                     const referencePages = [];
                     for (const row of refRows) {
@@ -1070,15 +994,14 @@ export class CowriterDialog {
                     const configuration = container.querySelector('[data-role="configuration-select"]')?.value || '';
                     const style = this._readStyle(container);
 
-                    const inputText = currentContext;
                     activeRequest = new AbortController();
                     const result = this._canStream() && style.variants === 1 && !style.useTools
                         ? await this._streamTask(preview, {
-                            taskUid, context: currentContext, contextType, instruction, editorCapabilities,
+                            taskUid, context: inputText, contextType, instruction, editorCapabilities,
                             contextScope, recordContext, referencePages, configuration, ...style,
                         }, activeRequest.signal)
                         : await this._service.executeTask(
-                            taskUid, currentContext, contextType, instruction, editorCapabilities,
+                            taskUid, inputText, contextType, instruction, editorCapabilities,
                             contextScope, recordContext, referencePages, activeRequest.signal, configuration, style,
                         );
                     activeRequest = null;
@@ -1088,7 +1011,7 @@ export class CowriterDialog {
                         const sanitized = safeBody.innerHTML;
                         preview.replaceChildren(...Array.from(safeBody.childNodes));
                         resultContent = sanitized;
-                        currentContext = sanitized;
+                        refinedText = sanitized;
                         state = 'result';
                         preview.classList.remove('cowriter-result--empty');
 
@@ -1123,7 +1046,7 @@ export class CowriterDialog {
                                 const html = chosen.innerHTML;
                                 preview.replaceChildren(...Array.from(chosen.childNodes));
                                 resultContent = html;
-                                currentContext = html;
+                                refinedText = html;
                             }));
                         }
 
@@ -1161,7 +1084,7 @@ export class CowriterDialog {
                     const message = error?.budgetExceeded
                         ? error.message
                         : t('ckeditor.dialog.error', 'Error: %s', error.message);
-                    this._showDebugDetails(container, {error: error.message}, currentContext, '');
+                    this._showDebugDetails(container, {error: error.message}, inputText, '');
                     if (!keepTheAnswer(message, error.statusUrl)) {
                         preview.textContent = message;
                         if (error.statusUrl) {
@@ -1375,7 +1298,8 @@ export class CowriterDialog {
             if (i === 0 && !hasSelection) {
                 opt.disabled = true;
             }
-            if (i >= 2 && !recordContext) {
+            // The server reads the surrounding content from content elements.
+            if (i >= 2 && recordContext?.table !== 'tt_content') {
                 opt.disabled = true;
             }
             scopeSelect.appendChild(opt);
@@ -1480,6 +1404,7 @@ export class CowriterDialog {
         instructionInput.id = instructionId;
         instructionInput.dataset.role = 'instruction';
         instructionInput.rows = 10;
+        instructionInput.required = true;
         instructionInput.placeholder = t('ckeditor.dialog.instruction.placeholder', 'Describe what the AI should do\u2026');
 
         // Prefill with resolved template from the initially selected task

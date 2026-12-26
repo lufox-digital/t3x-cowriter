@@ -10,8 +10,8 @@ Writing dialog
 ==============
 
 The :ref:`writing dialog <usage-dialog>` needs the
-:ref:`RTE preset <configuration-rte>` and at least one
-:ref:`content task <configuration-tasks>`. This page describes its optional parts.
+:ref:`RTE preset <configuration-rte>`. This page describes its optional parts. The
+:ref:`content tasks <configuration-tasks>` have a section of their own.
 
 ..  _configuration-saved-prompts:
 

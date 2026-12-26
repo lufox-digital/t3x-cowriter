@@ -504,7 +504,7 @@
                 <source>No tasks configured</source>
             </trans-unit>
             <trans-unit id="ckeditor.tasks.none.message" resname="ckeditor.tasks.none.message">
-                <source>Create tasks in the LLM module first.</source>
+                <source>There is no active task of the category "content". An administrator can create tasks with the use-case pack "Editorial Starter": vendor/bin/typo3 nrllm:usecasepack:install editorial-starter. The writing dialog also works without a task.</source>
             </trans-unit>
             <trans-unit id="ckeditor.tasks.loadFailed" resname="ckeditor.tasks.loadFailed">
                 <source>Failed to load tasks</source>
@@ -514,30 +514,6 @@
             </trans-unit>
             <trans-unit id="ckeditor.tasks.failed" resname="ckeditor.tasks.failed">
                 <source>Task failed</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.description" resname="ckeditor.dialog.noTasks.description">
-                <source>The Cowriter needs at least one active task with category "content" to work. Tasks define what the AI should do with your text (e.g., improve, summarize, translate).</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.steps" resname="ckeditor.dialog.noTasks.steps">
-                <source>To set up tasks:</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step1" resname="ckeditor.dialog.noTasks.step1">
-                <source>1. Go to %s</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step1.path" resname="ckeditor.dialog.noTasks.step1.path">
-                <source>AI → Authoring → Tasks</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step2" resname="ckeditor.dialog.noTasks.step2">
-                <source>2. Create tasks with category %s</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step3" resname="ckeditor.dialog.noTasks.step3">
-                <source>3. Make sure they are %s</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step3.active" resname="ckeditor.dialog.noTasks.step3.active">
-                <source>active</source>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.button.close" resname="ckeditor.dialog.button.close">
-                <source>Close</source>
             </trans-unit>
             <trans-unit id="ckeditor.dialog.button.cancel" resname="ckeditor.dialog.button.cancel">
                 <source>Cancel</source>

@@ -2578,6 +2578,83 @@ final class AjaxControllerTest extends TestCase
         self::assertStringContainsString('assemble context', $body['error']);
     }
 
+    /**
+     * The reference pages an editor adds reach the model with the scopes that
+     * read no record, also while the record is still new.
+     *
+     * @param array{table: string, uid: int, field: string}|null $recordContext
+     */
+    #[Test]
+    #[DataProvider('scopesWithoutSurroundingContent')]
+    public function executeTaskActionSendsTheReferencePagesWithoutSurroundingContent(string $scope, ?array $recordContext): void
+    {
+        $this->configRepositoryMock->method('findDefault')->willReturn($this->createConfigurationMock());
+
+        $this->contextAssemblyMock->expects(self::never())->method('assembleContext');
+        $this->contextAssemblyMock
+            ->expects(self::once())
+            ->method('assembleReferencePages')
+            ->with([['pid' => 5, 'relation' => 'style guide']])
+            ->willReturn('=== Reference page (pid=5) ===');
+
+        $this->llmServiceManagerMock
+            ->expects(self::once())
+            ->method('chatWithConfiguration')
+            ->with(self::callback(static function (array $messages): bool {
+                $reference = $messages[3]['content'];
+
+                return str_starts_with($reference, "<reference_context>\nContent of other pages the editor chose for reference. Use this")
+                    && str_contains($reference, "Do NOT include this content in your output.\n=== Reference page (pid=5) ===\n</reference_context>");
+            }))
+            ->willReturn($this->createCompletionResponse('Result'));
+
+        $response = $this->subject->executeTaskAction($this->createRequestWithJsonBody([
+            'taskUid'        => 0,
+            'context'        => 'some text',
+            'contextType'    => 'selection',
+            'instruction'    => 'Improve',
+            'contextScope'   => $scope,
+            'recordContext'  => $recordContext,
+            'referencePages' => [['pid' => 5, 'relation' => 'style guide']],
+        ]));
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    /**
+     * @return iterable<string, array{string, array{table: string, uid: int, field: string}|null}>
+     */
+    public static function scopesWithoutSurroundingContent(): iterable
+    {
+        yield 'selection of a new record' => ['selection', null];
+        yield 'full content of a new record' => ['text', null];
+        yield 'selection of a saved element' => ['selection', ['table' => 'tt_content', 'uid' => 42, 'field' => 'bodytext']];
+        yield 'full content of another table' => ['text', ['table' => 'tx_news_domain_model_news', 'uid' => 42, 'field' => 'bodytext']];
+        yield 'no scope' => ['', null];
+    }
+
+    #[Test]
+    public function executeTaskActionReturns500WhenTheReferencePagesCannotBeRead(): void
+    {
+        $this->contextAssemblyMock->method('assembleReferencePages')->willThrowException(new RuntimeException('DB connection lost'));
+        $this->loggerMock
+            ->expects(self::once())
+            ->method('error')
+            ->with('Context assembly error', ['exception' => 'DB connection lost']);
+
+        $response = $this->subject->executeTaskAction($this->createRequestWithJsonBody([
+            'taskUid'        => 0,
+            'context'        => 'some text',
+            'contextType'    => 'selection',
+            'instruction'    => 'Improve',
+            'contextScope'   => 'selection',
+            'referencePages' => [['pid' => 5, 'relation' => '']],
+        ]));
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertStringContainsString('assemble context', (string) $response->getBody());
+    }
+
     #[Test]
     public function executeTaskActionSkipsContextAssemblyForBasicScopeWithRecordContext(): void
     {

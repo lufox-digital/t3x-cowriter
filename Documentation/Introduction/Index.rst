@@ -78,7 +78,7 @@ an administrator changes a setting:
             tasks, saved prompts, own instructions
         -   Rich text editor
         -   With the RTE preset
-        -   A :ref:`content task <configuration-tasks>`
+        -   Nothing; :ref:`content tasks <configuration-tasks>` are optional
     *   -   :ref:`Translation <usage-translation>` of the selected text
         -   Rich text editor
         -   With the RTE preset

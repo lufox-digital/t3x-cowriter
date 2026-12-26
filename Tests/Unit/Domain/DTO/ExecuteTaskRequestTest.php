@@ -415,6 +415,94 @@ final class ExecuteTaskRequestTest extends TestCase
         self::assertFalse($dto->isValid());
     }
 
+    /**
+     * A rich text field of any table: the selection and the field's own text
+     * come from the editor, so the record is only named, never read for them.
+     */
+    #[Test]
+    #[DataProvider('scopesWithoutRecordContent')]
+    public function isValidAcceptsARecordOfAnotherTableForAScopeThatReadsNoRecord(string $scope): void
+    {
+        $dto = new ExecuteTaskRequest(
+            1,
+            'text',
+            'selection',
+            'Do it',
+            null,
+            '',
+            $scope,
+            ['table' => 'tx_bootstrappackage_accordion_item', 'uid' => 7, 'field' => 'bodytext'],
+        );
+        self::assertTrue($dto->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function scopesWithoutRecordContent(): iterable
+    {
+        yield 'no scope' => [''];
+        yield 'selection' => ['selection'];
+        yield 'full content' => ['text'];
+    }
+
+    #[Test]
+    #[DataProvider('scopesWithRecordContent')]
+    public function isValidRejectsARecordOfAnotherTableForAScopeThatReadsRecords(string $scope): void
+    {
+        $dto = new ExecuteTaskRequest(
+            1,
+            'text',
+            'selection',
+            'Do it',
+            null,
+            '',
+            $scope,
+            ['table' => 'tx_bootstrappackage_accordion_item', 'uid' => 7, 'field' => 'bodytext'],
+        );
+        self::assertFalse($dto->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function scopesWithRecordContent(): iterable
+    {
+        yield 'element' => ['element'];
+        yield 'page' => ['page'];
+        yield 'parent page' => ['ancestors_1'];
+        yield 'grandparent page' => ['ancestors_2'];
+    }
+
+    #[Test]
+    #[DataProvider('textsThatAreNoTableName')]
+    public function isValidRejectsATableNameThatIsNoIdentifier(string $table): void
+    {
+        $dto = new ExecuteTaskRequest(
+            1,
+            'text',
+            'selection',
+            'Do it',
+            null,
+            '',
+            'selection',
+            ['table' => $table, 'uid' => 7, 'field' => 'bodytext'],
+        );
+        self::assertFalse($dto->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function textsThatAreNoTableName(): iterable
+    {
+        yield 'a condition' => ['tt_content WHERE 1=1'];
+        yield 'a quote' => ["tt_content'"];
+        yield 'a line break at the end' => ["tt_content\n"];
+        yield 'an option' => ['--tt_content'];
+        yield 'nothing' => [''];
+    }
+
     #[Test]
     public function isValidRequiresRecordContextWhenScopeIsElement(): void
     {

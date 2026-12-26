@@ -84,40 +84,15 @@ describe('CowriterDialog', () => {
         });
 
         it('uses the English texts when the backend injected no labels', async () => {
-            mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
             const showPromise = new CowriterDialog(mockService).show('text', 'full');
-            await vi.waitFor(() => expect(document.querySelector('.alert-info')).not.toBeNull());
+            await vi.waitFor(() => expect(document.querySelector('[name="cancel"]')).not.toBeNull());
 
-            const bold = [...document.querySelectorAll('.alert-info strong')].map((el) => el.textContent);
-            expect(bold).toEqual(['AI \u2192 Authoring \u2192 Tasks', '"content"', 'active']);
-            expect(document.querySelector('.alert-info p.mb-0').textContent).toContain('3. Make sure they are active');
-            expect(document.querySelector('[name="close"]').textContent).toBe('Close');
+            expect(document.querySelector('label[for$="-task"]').textContent).toBe('Task');
+            expect(document.querySelector('[data-role="task-select"] option[value="0"]').textContent).toBe('Custom instruction');
+            expect(document.querySelector('[data-role="scope-select"] option[value="text"]').textContent).toBe('Full content');
+            expect(document.querySelector('[name="execute"]').textContent).toBe('Execute');
 
-            document.querySelector('[name="close"]').click();
-            await expect(showPromise).rejects.toThrow('User cancelled');
-        });
-
-        it('uses the injected labels for the setup guidance', async () => {
-            injectLabels({
-                'ckeditor.tasks.none.title': 'Keine Aufgaben konfiguriert',
-                'ckeditor.dialog.noTasks.step1': '1. Öffnen Sie %s',
-                'ckeditor.dialog.noTasks.step1.path': 'AI \u2192 Inhalte \u2192 Aufgaben',
-                'ckeditor.dialog.noTasks.step3': '3. Stellen Sie sicher, dass sie %s sind',
-                'ckeditor.dialog.noTasks.step3.active': 'aktiv',
-                'ckeditor.dialog.button.close': 'Schließen',
-            });
-            mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
-            const showPromise = new CowriterDialog(mockService).show('text', 'full');
-            await vi.waitFor(() => expect(document.querySelector('.alert-info')).not.toBeNull());
-
-            const alert = document.querySelector('.alert-info');
-            expect(alert.querySelector('h4').textContent).toBe('Keine Aufgaben konfiguriert');
-            const bold = [...alert.querySelectorAll('strong')].map((el) => el.textContent);
-            expect(bold).toEqual(['AI \u2192 Inhalte \u2192 Aufgaben', '"content"', 'aktiv']);
-            expect(alert.querySelector('p.mb-0').textContent).toContain('3. Stellen Sie sicher, dass sie aktiv sind');
-            expect(document.querySelector('[name="close"]').textContent).toBe('Schließen');
-
-            document.querySelector('[name="close"]').click();
+            document.querySelector('[name="cancel"]').click();
             await expect(showPromise).rejects.toThrow('User cancelled');
         });
 
@@ -191,31 +166,69 @@ describe('CowriterDialog', () => {
             await expect(dialog.show('text', 'full')).rejects.toThrow('Failed to load tasks');
         });
 
-        it('should show guidance modal when no tasks available', async () => {
+        it('should open with the custom instruction when there is no task', async () => {
             mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
-            const dialog = new CowriterDialog(mockService);
+            const showPromise = new CowriterDialog(mockService).show('text', 'full');
+            await vi.waitFor(() => expect(document.querySelector('[data-role="task-select"]')).not.toBeNull());
 
-            const showPromise = dialog.show('text', 'full');
+            const select = document.querySelector('[data-role="task-select"]');
+            expect([...select.options].map((option) => option.textContent)).toEqual(['Custom instruction']);
+            expect(select.value).toBe('0');
+            expect(document.querySelector('[data-role="task-description"]').textContent).toBe('Write your own instruction for the AI');
 
-            await vi.waitFor(() => {
-                expect(document.querySelector('.alert-info')).not.toBeNull();
+            document.querySelector('[data-role="instruction"]').value = 'Make it shorter';
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            expect(mockService.executeTask.mock.calls[0].slice(0, 4)).toEqual([0, 'text', 'selection', 'Make it shorter']);
+
+            await vi.waitFor(() => expect(document.querySelector('[data-role="result-preview"]').textContent).toBe('Improved text content'));
+            document.querySelector('[name="insert"]').click();
+            await expect(showPromise).resolves.toEqual({ content: 'Improved text content' });
+        });
+
+        it('should offer the saved prompts when there is no task', async () => {
+            mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
+            mockService.getSavedPrompts = vi.fn().mockResolvedValue({
+                success: true,
+                prompts: [{ uid: 12, title: 'Teaser', instruction: 'Write a teaser.', own: true, shared: false, awaitingApproval: false }],
             });
+            const showPromise = new CowriterDialog(mockService).show('text', 'full');
+            await vi.waitFor(() => expect(document.querySelector('option[value="prompt-12"]')).not.toBeNull());
 
-            // Should show setup instructions
-            const alert = document.querySelector('.alert-info');
-            expect(alert.textContent).toContain('No tasks configured');
-            expect(alert.textContent).toContain('AI');
-            expect(alert.textContent).toContain('Authoring');
-            expect(alert.textContent).toContain('Tasks');
-            expect(alert.textContent).toContain('content');
+            const select = document.querySelector('[data-role="task-select"]');
+            select.value = 'prompt-12';
+            select.dispatchEvent(new Event('change'));
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            expect(mockService.executeTask.mock.calls[0][3]).toBe('Write a teaser.');
 
-            // Should have only a Close button, no Execute
-            expect(document.querySelector('[name="close"]')).not.toBeNull();
-            expect(document.querySelector('[name="execute"]')).toBeNull();
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
 
-            // Clicking Close should reject with User cancelled
-            document.querySelector('[name="close"]').click();
-            await expect(showPromise).rejects.toThrow('User cancelled');
+        it.each(['', '  \n '])('should ask for an instruction instead of sending the empty one %j', async (empty) => {
+            mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
+            const showPromise = new CowriterDialog(mockService).show('text', 'full');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const instruction = document.querySelector('[data-role="instruction"]');
+            const report = vi.spyOn(instruction, 'reportValidity');
+            instruction.value = empty;
+            document.querySelector('[name="execute"]').click();
+            await Promise.resolve();
+
+            // The browser focuses the field and says that it must be filled.
+            expect(report).toHaveBeenCalledOnce();
+            expect(report).toHaveReturnedWith(false);
+            expect(mockService.executeTask).not.toHaveBeenCalled();
+            expect(document.querySelector('[data-role="result-preview"]').textContent).toBe('text');
+
+            instruction.value = 'Make it shorter';
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledOnce());
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
         });
 
         it('should render task select with Custom option and task options', async () => {
@@ -1043,6 +1056,115 @@ describe('CowriterDialog', () => {
             expect(result.content).toBe('Improved text content');
         });
 
+        it('should send the whole field for the scope "Full content" while text is selected', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'one paragraph and the rest of the field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            expect(scopeSelect.value).toBe('selection');
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+
+            // The preview shows what will be sent.
+            const preview = document.querySelector('[data-role="result-preview"]');
+            expect(preview.textContent).toBe('one paragraph and the rest of the field');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            const [, context, contextType, , , contextScope] = mockService.executeTask.mock.calls[0];
+            expect({ context, contextType, contextScope }).toEqual({
+                context: 'one paragraph and the rest of the field',
+                contextType: 'content_element',
+                contextScope: 'text',
+            });
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
+        it.each(['selection', 'element', 'page', 'ancestors_1', 'ancestors_2'])(
+            'should send the selected text for the scope %s',
+            async (scope) => {
+                const dialog = new CowriterDialog(mockService);
+                const recordContext = { table: 'tt_content', uid: 42, field: 'bodytext' };
+                const showPromise = dialog.show('one paragraph', 'one paragraph and the rest', '', recordContext);
+                await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+                // Through "Full content" and back: the last choice counts.
+                const scopeSelect = document.querySelector('[data-role="scope-select"]');
+                for (const value of ['text', scope]) {
+                    scopeSelect.value = value;
+                    scopeSelect.dispatchEvent(new Event('change'));
+                }
+
+                document.querySelector('[name="execute"]').click();
+                await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+                expect(mockService.executeTask.mock.calls[0].slice(1, 3)).toEqual(['one paragraph', 'selection']);
+
+                document.querySelector('[name="cancel"]').click();
+                await showPromise.catch(() => {});
+            },
+        );
+
+        it('should refine the answer after a change of the scope, and start again from the scope after Reset', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'the whole field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const preview = document.querySelector('[data-role="result-preview"]');
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(preview.textContent).toBe('Improved text content'));
+
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+            expect(preview.textContent).toBe('Improved text content');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(2));
+            expect(mockService.executeTask.mock.calls[1][1]).toBe('Improved text content');
+            await vi.waitFor(() => expect(preview.textContent).toBe('Improved text content'));
+
+            document.querySelector('[name="reset"]').click();
+            expect(preview.textContent).toBe('the whole field');
+            // The preview follows the scope again.
+            for (const [scope, text] of [['selection', 'one paragraph'], ['text', 'the whole field']]) {
+                scopeSelect.value = scope;
+                scopeSelect.dispatchEvent(new Event('change'));
+                expect(preview.textContent).toBe(text);
+            }
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(3));
+            expect(mockService.executeTask.mock.calls[2][1]).toBe('the whole field');
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
+        it('should keep the error message when the scope changes after a failed request', async () => {
+            mockService.executeTask.mockRejectedValueOnce(new Error('Provider down'));
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'the whole field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const preview = document.querySelector('[data-role="result-preview"]');
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(preview.textContent).toContain('Provider down'));
+
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+            expect(preview.textContent).toContain('Provider down');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(2));
+            expect(mockService.executeTask.mock.calls[1][1]).toBe('the whole field');
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
         it('should send taskUid=0 and custom instruction for Custom mode', async () => {
             const dialog = new CowriterDialog(mockService);
             const showPromise = dialog.show('text', 'full');
@@ -1631,6 +1753,24 @@ describe('CowriterDialog', () => {
 
             document.querySelector('[name="cancel"]').click();
             await expect(showPromise).rejects.toThrow('User cancelled');
+        });
+
+        it('should disable element/page/ancestor options for a record of another table', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const recordContext = { table: 'tx_bootstrappackage_accordion_item', uid: 7, field: 'bodytext' };
+            const showPromise = dialog.show('selected', 'full', '', recordContext);
+            await vi.waitFor(() => expect(mockService.getTasks).toHaveBeenCalled());
+
+            const options = [...document.querySelector('[data-role="scope-select"]').options];
+            expect(options.map((option) => option.disabled)).toEqual([false, false, true, true, true, true]);
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            // The record still goes along: its site names the configuration.
+            expect(mockService.executeTask.mock.calls[0][6]).toEqual(recordContext);
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
         });
 
         it('should disable element/page/ancestor options when no recordContext', async () => {
@@ -2840,20 +2980,14 @@ describe('CowriterDialog', () => {
             await showPromise.catch(() => {});
         });
 
-        it.each(['task dialog', 'no-tasks notice'])('settles and cleans up when returnFocus throws (%s)', async (which) => {
-            if (which === 'no-tasks notice') {
-                mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
-            }
+        it('settles and cleans up when returnFocus throws', async () => {
             const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
             const returnFocus = vi.fn(() => { throw new Error('editor gone'); });
             const dialog = new CowriterDialog(mockService, { returnFocus });
             const showPromise = dialog.show('text', 'full');
             await vi.waitFor(() => expect(document.querySelector('.modal')).not.toBeNull());
-            let dropdown = null;
-            if (which === 'task dialog') {
-                document.querySelector('[data-role="add-reference"]').click();
-                ({ dropdown } = renderPages(dialog, PAGES));
-            }
+            document.querySelector('[data-role="add-reference"]').click();
+            const { dropdown } = renderPages(dialog, PAGES);
 
             // Escape or the X button: the modal hides itself.
             document.querySelector('.modal').hideModal();
@@ -2861,11 +2995,9 @@ describe('CowriterDialog', () => {
             await expect(showPromise).rejects.toThrow('User cancelled');
             expect(returnFocus).toHaveBeenCalledOnce();
             expect(consoleError).toHaveBeenCalled();
-            if (dropdown) {
-                // The row's listeners were removed: nothing closes the list.
-                document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-                expect(dropdown.style.display).toBe('block');
-            }
+            // The row's listeners were removed: nothing closes the list.
+            document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+            expect(dropdown.style.display).toBe('block');
             consoleError.mockRestore();
         });
 
@@ -3176,21 +3308,6 @@ describe('CowriterDialog', () => {
             document.querySelector('[name="insert"]').click();
 
             await expect(showPromise).resolves.toEqual({ content: 'Improved text content' });
-            expect(document.activeElement).toBe(opener);
-        });
-
-        it('gives focus back to the opener when the no-tasks notice is closed', async () => {
-            mockService.getTasks.mockResolvedValue({ success: true, tasks: [] });
-            const opener = document.createElement('button');
-            document.body.appendChild(opener);
-            opener.focus();
-
-            const showPromise = new CowriterDialog(mockService).show('text', 'full');
-            await vi.waitFor(() => expect(document.querySelector('[name="close"]')).not.toBeNull());
-            document.querySelector('[name="close"]').focus();
-            document.querySelector('[name="close"]').click();
-
-            await expect(showPromise).rejects.toThrow('User cancelled');
             expect(document.activeElement).toBe(opener);
         });
     });

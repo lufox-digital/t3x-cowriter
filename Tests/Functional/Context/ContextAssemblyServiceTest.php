@@ -58,6 +58,31 @@ final class ContextAssemblyServiceTest extends FunctionalTestCase
         self::assertStringNotContainsString('Second language body.', $context);
     }
 
+    /**
+     * Reference pages alone, for a scope that reads no record: only their
+     * readable content, each under its relation.
+     */
+    #[Test]
+    public function editorGetsTheReadableContentOfTheReferencePages(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/permissions.csv');
+        $this->setUpBackendUser(2);
+
+        $context = $this->subject()->assembleReferencePages([
+            ['pid' => 2, 'relation' => 'style guide'],
+            // The page has no content.
+            ['pid' => 1, 'relation' => 'parent topic'],
+            // The root level is an administrator's affair.
+            ['pid' => 0, 'relation' => ''],
+        ]);
+
+        self::assertStringStartsWith("=== Reference page (pid=2) — Relation: style guide ===\nHeader: Element in the default language", $context);
+        self::assertStringNotContainsString('Second language body.', $context);
+        self::assertStringNotContainsString('parent topic', $context);
+        self::assertStringNotContainsString('Root level body.', $context);
+        self::assertSame('', $this->subject()->assembleReferencePages([]));
+    }
+
     #[Test]
     public function editorGetsNoElementInALanguageTheyMayNotEdit(): void
     {
