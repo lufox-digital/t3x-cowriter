@@ -25,7 +25,7 @@ Releases before the switch keep their original format below.
 - The manual names the known limits of alternative texts, of the writing dialog and of reference pages. The section about the model prefix `#cw:`, which has no effect, is removed.
 - The API reference describes the headers, fields and status codes that the routes return.
 - The backend module describes the suggestions for text fields, names the tasks menu correctly, and says that a custom instruction in the dialog uses the configuration of the site.
-- The extension configuration shows the whole description of each setting. TYPO3 cut five of them at the first semicolon. The texts about the revision of DeepL translations, the image model, and tabs or accordion are corrected.
+- The extension configuration shows the whole description of each setting. TYPO3 cut four of them at the first semicolon. The texts about the revision of DeepL translations, the image model, and tabs or accordion are corrected.
 
 ## [3.28.12] - 2026-12-09
 
