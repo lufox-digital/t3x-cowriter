@@ -44,7 +44,7 @@ jobs:
       # mirror of the Docker official image (typo3-ci-workflows ci-mirror.yml)
       # like the MariaDB leg of t3x-nr-llm.
       functional-db-matrix: >-
-        [{"php":"8.4","typo3":"^14.3","db":"mariadb","image":"ghcr.io/netresearch/ci-mirror/mariadb:11.8"}]
+        [{"php":"8.4","typo3":"^14.3","db":"mariadb","image":"ghcr.io/lufox-digital/ci-mirror/mariadb:11.8"}]
       # Every other cell resolves the newest nr-llm the constraint admits;
       # this extra cell keeps the lowest supported release under test.
       pin-packages: 'netresearch/nr-llm:0.43.9'
