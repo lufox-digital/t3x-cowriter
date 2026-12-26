@@ -149,6 +149,26 @@ final class CompleteRequestTest extends TestCase
         $this->assertFalse($dto->isValid());
     }
 
+    /**
+     * The limit is about the text that is sent, spaces included.
+     */
+    #[Test]
+    #[DataProvider('promptsMadeTooLongBySpaces')]
+    public function isValidCountsTheSpacesAroundThePrompt(string $prompt): void
+    {
+        self::assertFalse(CompleteRequest::fromRequest($this->createRequestWithJsonBody(['prompt' => $prompt]))->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function promptsMadeTooLongBySpaces(): iterable
+    {
+        yield 'at the end' => [str_repeat('a', 32768) . ' '];
+        yield 'at the start' => ["\n" . str_repeat('a', 32768)];
+        yield 'a short text and many spaces' => ['#cw:gpt-4o Improve' . str_repeat(' ', 32768)];
+    }
+
     #[Test]
     public function fromRequestUsesFormDataWhenNoJsonBody(): void
     {

@@ -69,9 +69,7 @@ final readonly class CompleteRequest
      */
     public function isValid(): bool
     {
-        $trimmed = trim($this->prompt);
-
-        return $trimmed !== '' && mb_strlen($trimmed, 'UTF-8') <= self::MAX_PROMPT_LENGTH;
+        return trim($this->prompt) !== '' && mb_strlen($this->prompt, 'UTF-8') <= self::MAX_PROMPT_LENGTH;
     }
 
     /**
