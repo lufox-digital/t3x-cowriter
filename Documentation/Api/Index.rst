@@ -32,7 +32,8 @@ boolean. On error, an ``error`` string describes the problem.
 Responses of routes that count against the rate limit carry these headers. Not
 counted are ``configurations``, ``style-options``, ``tasks``, ``context``,
 ``page-search``, ``budget-status``, ``image-context``, ``presentation-switch`` and
-``variant-show``.
+``variant-show``. Two kinds of answers have no such headers: the refusal of a
+malformed request by ``chat`` (400), and the errors of ``stream``.
 
 *   ``X-RateLimit-Limit`` — maximum requests per window
 *   ``X-RateLimit-Remaining`` — requests remaining in current window
