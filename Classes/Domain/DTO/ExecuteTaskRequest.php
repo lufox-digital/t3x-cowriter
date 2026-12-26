@@ -80,11 +80,13 @@ final readonly class ExecuteTaskRequest
     ];
 
     /**
-     * Allowed record context tables.
+     * Tables whose records the scopes of {@see self::SCOPES_REQUIRING_RECORD_CONTEXT}
+     * accept. The other scopes take the text from the editor, so they accept
+     * a record of every table.
      *
      * @var list<string>
      */
-    private const ALLOWED_RECORD_TABLES = ['tt_content', 'pages'];
+    private const RECORD_SCOPE_TABLES = ['tt_content', 'pages'];
 
     /**
      * The length step runs from much shorter (-2) to much longer (2); 0 asks
@@ -204,12 +206,13 @@ final readonly class ExecuteTaskRequest
             return false;
         }
 
-        if (in_array($this->contextScope, self::SCOPES_REQUIRING_RECORD_CONTEXT, true) && $this->recordContext === null) {
+        if (in_array($this->contextScope, self::SCOPES_REQUIRING_RECORD_CONTEXT, true)
+            && !in_array($this->recordContext['table'] ?? '', self::RECORD_SCOPE_TABLES, true)) {
             return false;
         }
 
         if ($this->recordContext !== null) {
-            if (!in_array($this->recordContext['table'] ?? '', self::ALLOWED_RECORD_TABLES, true)) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/i', $this->recordContext['table'] ?? '') !== 1) {
                 return false;
             }
 

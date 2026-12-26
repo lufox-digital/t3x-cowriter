@@ -1375,7 +1375,8 @@ export class CowriterDialog {
             if (i === 0 && !hasSelection) {
                 opt.disabled = true;
             }
-            if (i >= 2 && !recordContext) {
+            // The server reads the surrounding content from content elements.
+            if (i >= 2 && recordContext?.table !== 'tt_content') {
                 opt.disabled = true;
             }
             scopeSelect.appendChild(opt);

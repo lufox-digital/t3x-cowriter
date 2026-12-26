@@ -56,12 +56,17 @@ class RecordFinder
      * $workspaceId itself — the visual editor sends those — is read as its
      * live record, overlaid the same way. A uid naming a version row of
      * another workspace, a record of another workspace, or a record deleted
-     * in $workspaceId gives null.
+     * in $workspaceId gives null, and so does a table TYPO3 does not know:
+     * the name can come from the client.
      *
      * @return array<string, mixed>|null
      */
     public function findRecord(string $table, int $uid, int $workspaceId): ?array
     {
+        if (!Tca::hasTable($table)) {
+            return null;
+        }
+
         if ($workspaceId > 0) {
             $liveUid = $this->liveUidOfVersion($table, $uid, $workspaceId);
             if ($liveUid > 0) {

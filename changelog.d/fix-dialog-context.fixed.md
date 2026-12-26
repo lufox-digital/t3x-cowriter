@@ -1,0 +1,1 @@
+- The writing dialog works in rich text fields of every table, for example news records and accordion items. It refused each saved record outside `tt_content` and `pages` ([#334](https://github.com/lufox-digital/t3x-cowriter/issues/334)).

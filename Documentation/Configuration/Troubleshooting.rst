@@ -76,6 +76,5 @@ The button does not recognise images of ``rte_ckeditor_image``
 "Invalid task execution request"
 ================================
 
-The writing dialog refuses saved records of tables other than ``tt_content`` and
-``pages`` (`issue 334 <https://github.com/lufox-digital/t3x-cowriter/issues/334>`__),
-and a text of more than 32,768 characters including its HTML.
+The writing dialog refuses a text of more than 32,768 characters including its
+HTML. Select a part of the text, or shorten it.

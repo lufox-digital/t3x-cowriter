@@ -111,7 +111,8 @@ What you can set
     *   **Parent page** / **Grandparent page** — also the content of the page
         above, or of the two pages above
 
-    The last four need a saved content element and are disabled when the
+    The last four need a saved content element. They are disabled for a new
+    element, for a record of another table such as a news record, and when the
     record cannot be detected.
 
 **Reference pages** (optional)
@@ -179,10 +180,6 @@ Known limits
 
 *   The text for the model can have up to 32,768 characters including its HTML.
     The dialog refuses a longer text: select a part of it.
-*   In a **saved** record of another table than content elements and pages, for
-    example a news record or an accordion item, the dialog answers "Invalid
-    task execution request." (`issue 334 <https://github.com/lufox-digital/t3x-cowriter/issues/334>`__). Translation and inline suggestions
-    work there.
 *   Without an active content task the dialog shows only the notice "No tasks
     configured", also for your own instruction and saved prompts
     (`issue 337 <https://github.com/lufox-digital/t3x-cowriter/issues/337>`__).

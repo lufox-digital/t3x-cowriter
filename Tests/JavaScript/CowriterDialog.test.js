@@ -1633,6 +1633,24 @@ describe('CowriterDialog', () => {
             await expect(showPromise).rejects.toThrow('User cancelled');
         });
 
+        it('should disable element/page/ancestor options for a record of another table', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const recordContext = { table: 'tx_bootstrappackage_accordion_item', uid: 7, field: 'bodytext' };
+            const showPromise = dialog.show('selected', 'full', '', recordContext);
+            await vi.waitFor(() => expect(mockService.getTasks).toHaveBeenCalled());
+
+            const options = [...document.querySelector('[data-role="scope-select"]').options];
+            expect(options.map((option) => option.disabled)).toEqual([false, false, true, true, true, true]);
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            // The record still goes along: its site names the configuration.
+            expect(mockService.executeTask.mock.calls[0][6]).toEqual(recordContext);
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
         it('should disable element/page/ancestor options when no recordContext', async () => {
             const dialog = new CowriterDialog(mockService);
             const showPromise = dialog.show('selected', 'full', '', null);

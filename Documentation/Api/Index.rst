@@ -124,7 +124,9 @@ Execute a predefined task with context assembly.
 ``taskUid`` is the ``tx_nrllm_task`` record uid. ``contextType`` is one of
 ``selection`` or ``content_element``; ``contextScope`` is one of ``selection``,
 ``text``, ``element``, ``page``, ``ancestors_1``, ``ancestors_2``. The last four need
-``recordContext``. ``recordContext`` accepts the tables ``tt_content`` and ``pages``.
+a ``recordContext`` of the table ``tt_content`` or ``pages``, and they read only
+content elements. With the other scopes, ``recordContext`` is optional and accepts
+every table; the site of the record selects the LLM configuration.
 Reference pages are read only with the last four scopes.
 
 Optional fields are ``audience`` and ``tone`` (uid of a prompt snippet), ``length``
