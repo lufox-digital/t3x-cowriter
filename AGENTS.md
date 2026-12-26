@@ -10,7 +10,7 @@
 
 ## Project Overview
 
-AI-powered content writing assistant for the TYPO3 CKEditor 5 RTE. Adds toolbar actions for chat/completion, vision (image alt text), translation, prompt templates, and LLM tool calling, plus a FormEngine field control that suggests values for plain form fields (SEO title, description, keywords, slug). All LLM traffic goes through the PHP backend via `netresearch/nr-llm` — never directly from the browser.
+AI functions for editors in the TYPO3 backend: a CKEditor 5 plugin (writing dialog, translation, alternative texts, image generation, inline suggestions), form controls (value suggestions for a plain field, image generation for file fields, tabs or accordion, audience variant), a document header button that suggests values for all fields at once, and an overview module. All LLM traffic goes through the PHP backend via `netresearch/nr-llm` — never directly from the browser. The functions with their default state are in [Documentation/Introduction/Index.rst](Documentation/Introduction/Index.rst).
 
 - **Package**: `netresearch/t3-cowriter` (Composer) / `t3_cowriter` (TER extension key)
 - **Namespace**: `Netresearch\T3Cowriter\`
@@ -60,7 +60,7 @@ make urls                    # Show access URLs
 
 ## CI/CD Workflows
 
-All files in `.github/workflows/` are thin callers of `lufox-digital/typo3-ci-workflows` and `lufox-digital/.github` reusables:
+The files in `.github/workflows/` are thin callers of `lufox-digital/typo3-ci-workflows` and `lufox-digital/.github` reusables, except `js-ckeditor.yml`, `sync-ter-metadata.yml` and the jobs `supersede` and `gate` of `checks.yml`, which have their own steps:
 
 | File | Purpose |
 |------|---------|
@@ -69,7 +69,9 @@ All files in `.github/workflows/` are thin callers of `lufox-digital/typo3-ci-wo
 | `pr-quality.yml` | PR size check and auto-approval |
 | `testing.yml` | Extended testing (shared extended-testing reusable) |
 | `docs.yml` | TYPO3 documentation rendering |
-| `release.yml` | TYPO3 extension release + TER publish |
+| `release.yml` | TYPO3 extension release + TER publish; the TER tags come from the `composer.json` keywords |
+| `sync-ter-metadata.yml` | Manual run on `main` (skipped on other branches): sets the external manual of the TER listing to `support.docs` of `composer.json` |
+| `js-ckeditor.yml` | JavaScript tests with the CKEditor build of TYPO3, coverage upload |
 | `harness-verify.yml` | Agent-harness consistency check (`Build/Scripts/verify-harness.sh`) |
 | `republish.yml`, `auto-merge-deps.yml`, `labeler.yml`, `community.yml`, `check-template-drift.yml` | Housekeeping |
 

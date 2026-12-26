@@ -18,5 +18,6 @@ jobs:
       archive-prefix: 't3-cowriter'
       package-name: 'netresearch/t3-cowriter'
       extension-key: 't3_cowriter'
+      derive-tags-from-composer: true
     secrets:
       TYPO3_TER_ACCESS_TOKEN: ${{ secrets.TYPO3_TER_ACCESS_TOKEN }}

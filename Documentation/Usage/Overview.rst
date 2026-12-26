@@ -5,23 +5,29 @@
 
 ..  _usage-overview:
 
-=================
-Cowriter overview
-=================
+===============
+Overview module
+===============
 
 The backend module :guilabel:`AI` > :guilabel:`Cowriter` (identifier
 ``cowriter_status``, path ``/module/cowriter/status``) shows what the
 cowriter does, whether each of its actions can run for you, how much it was
-used and where it is set up. Up to version 3.24 the same module was the
-administrator-only "Cowriter Status" page under :guilabel:`Admin Tools`;
-bookmarks and links to it keep working.
+used and where it is set up.
+
+..  figure:: /Images/Usage/OverviewModule.png
+    :alt: Module "Cowriter" with a short description and the table "Where editors
+          find it": place, state On and the setting that switches it
+    :class: with-border with-shadow
+    :zoom: lightbox
+
+    The start of the module. All functions are switched on in this example.
 
 Who sees the module
 ===================
 
 Administrators see it without further setup. An editor sees it when one of
 their backend groups grants the module :guilabel:`Cowriter` in the field
-:guilabel:`Modules` (``groupMods``) of the group record.
+:guilabel:`Allowed modules` (``groupMods``) of the group record.
 
 An editor sees their own readiness, including the sites with their own
 configuration, their own usage and their own budget. An administrator also
@@ -103,12 +109,14 @@ Tasks
     ready and names that configuration.
 
 Describe an image and translate
-    nr-llm's generic call, which runs on the default configuration only when
+    The state covers model and configuration, not the images of an RTE plugin
+    (:ref:`known limit <usage-vision>`). Both use nr-llm's generic call, which runs on the default configuration only when
     that has a model and is not limited to backend groups. Image descriptions
     also need a model marked as able to read images. Translation uses a
     specialized translator such as DeepL first when one is available; the
     language pairs it does not support go to the generic call. Without a
-    default the generic call can run on, translation is partly ready.
+    default the generic call can run on, translation is partly ready with such a
+    translator and not ready without one.
 
 Generate an image
     The setting :ref:`image.enable <configuration-image-generation>`, the
@@ -133,17 +141,17 @@ Audience variant
 A second table lists every site that names its own configuration in its site
 settings, checked with the access of the person viewing the page. An editor
 sees only the sites their web mounts reach: a mount on the root page, above
-it or anywhere below it. A task
-without its own configuration, run on a record of such a site, uses that
-configuration instead of the default.
+it or anywhere below it. A task without its own configuration and a custom
+instruction use that configuration instead of the default when the writing dialog
+runs on a saved record of such a site.
 
 Configuration
 =============
 
 Administrators see every setting of the extension configuration with its
 value and whether it is the default or was changed. The settings are changed
-in :guilabel:`Settings` > :guilabel:`Extension Configuration` >
-``t3_cowriter``, which only system maintainers open.
+in the :ref:`extension configuration <configuration-extension-settings>`, which only
+system maintainers open.
 
 Usage
 =====
@@ -169,7 +177,7 @@ Your AI budget
 
 Shared prompts
     For administrators: how many shared prompts wait for approval, with a
-    link to the List module.
+    link to the records.
 
 Set up and follow up
 ====================

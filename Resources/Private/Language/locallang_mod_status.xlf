@@ -18,7 +18,7 @@
                 <source>Cowriter</source>
             </trans-unit>
             <trans-unit id="overview.intro" resname="overview.intro">
-                <source>The cowriter writes, rewrites, translates and describes content with AI inside the editor. It uses the providers, models and configurations of the AI section.</source>
+                <source>The cowriter helps editors write, revise and translate content with AI, and suggests values for text fields such as page titles, SEO and social media texts. It uses the providers, models and configurations of the AI section.</source>
             </trans-unit>
             <trans-unit id="overview.footer" resname="overview.footer">
                 <source>Every cowriter request goes through the AI section and counts against the AI budget of the person who makes it.</source>
@@ -63,7 +63,7 @@
                 <source>Toolbar: translate</source>
             </trans-unit>
             <trans-unit id="surface.cowriterTemplates" resname="surface.cowriterTemplates">
-                <source>Toolbar: saved prompts and templates</source>
+                <source>Toolbar: tasks menu</source>
             </trans-unit>
             <trans-unit id="surface.cowriterImage" resname="surface.cowriterImage">
                 <source>Toolbar: generate an image</source>
@@ -123,7 +123,7 @@
                 <source>Sites with their own configuration</source>
             </trans-unit>
             <trans-unit id="readiness.sites.intro" resname="readiness.sites.intro">
-                <source>These sites name their own configuration in their site settings. A task without its own configuration, run on one of their records, uses it instead of the default; writing in the dialog and field suggestions keep the default. Each row is checked with your access.</source>
+                <source>These sites name their own configuration in their site settings. In the dialog, a task without its own configuration and a custom instruction use it instead of the default when they run on a saved record of the site and the editor picks no other configuration; field suggestions keep the default. Each row is checked with your access.</source>
             </trans-unit>
             <trans-unit id="readiness.action.dialog" resname="readiness.action.dialog">
                 <source>Write and rewrite in the dialog</source>

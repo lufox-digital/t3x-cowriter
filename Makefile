@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 
 # Makefile for t3_cowriter TYPO3 Extension
-# AI-powered content writing assistant for TYPO3 CKEditor
+# AI functions for editors in the TYPO3 backend
 
 # Import shared targets (install, cgl, phpstan, rector, lint, ci, test, clean, help)
 -include .Build/vendor/netresearch/typo3-ci-workflows/Makefile.include

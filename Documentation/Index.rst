@@ -33,15 +33,20 @@ AI Cowriter
 
 ----
 
-Work on TYPO3 pages with an AI-powered digital assistant that helps you write
-your content directly in the CKEditor rich text editor.
+AI Cowriter helps the editors of a TYPO3 website write, revise and translate
+content with AI. It also works outside the rich text editor: it suggests page
+titles, URL segments, SEO and social media texts. An administrator can switch on
+image generation, tabs or accordions made from a long text, and variants of a
+content element for an audience.
 
 ..  figure:: /Images/CowriterHero.png
-    :alt: Cowriter dialog in TYPO3 v14 backend
+    :alt: TYPO3 14 backend with the open dialog "Cowriter": the task "Summarise
+          for a teaser", the instruction and a three-sentence result
     :class: with-border with-shadow
+    :zoom: lightbox
 
-    The Cowriter dialog with task selection, context scope, instruction,
-    and result preview in the TYPO3 v14 backend.
+    The writing dialog in the TYPO3 14 backend. Nothing changes in the text
+    before you click :guilabel:`Insert`.
 
 ----
 
@@ -54,24 +59,25 @@ your content directly in the CKEditor rich text editor.
 
     ..  card:: :ref:`Introduction <introduction>`
 
-        Learn what AI Cowriter does and how it can help you create content faster.
+        What the extension does, for whom, and a table of all functions with
+        their state after the installation.
 
     ..  card:: :ref:`Installation <installation>`
 
-        How to install the extension via Composer.
-
-    ..  card:: :ref:`Configuration <configuration>`
-
-        Configure the LLM provider via
-        :ref:`nr-llm <nrllm:start>` and RTE integration.
+        Four steps from the package to the first AI answer.
 
     ..  card:: :ref:`Usage <usage>`
 
-        How to use the AI Cowriter button in CKEditor.
+        For editors: one page per function, with pictures.
+
+    ..  card:: :ref:`Configuration <configuration>`
+
+        For administrators: AI provider, tasks, toolbar buttons and the
+        settings of each function.
 
     ..  card:: :ref:`API Reference <api>`
 
-        AJAX endpoint documentation for developers.
+        For developers: the AJAX routes of the extension.
 
 ----
 
@@ -83,8 +89,8 @@ your content directly in the CKEditor rich text editor.
 
     Introduction/Index
     Installation/Index
-    Configuration/Index
     Usage/Index
+    Configuration/Index
     Api/Index
 
 ..  toctree::
