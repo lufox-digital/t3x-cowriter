@@ -298,8 +298,8 @@
                 <target>Die Bilddatei kann nicht gelesen werden. Sie fehlt, oder Sie dürfen sie nicht lesen.</target>
             </trans-unit>
             <trans-unit id="error.vision.fileNotUsable" resname="error.vision.fileNotUsable">
-                <source>This image cannot be sent to the model. It must be a PNG, JPEG, WebP or GIF file, and the image processing of TYPO3 must work.</source>
-                <target>Dieses Bild kann nicht an das Modell gesendet werden. Es muss eine PNG-, JPEG-, WebP- oder GIF-Datei sein, und die Bildverarbeitung von TYPO3 muss funktionieren.</target>
+                <source>This image cannot be sent to the model. It must be a PNG, JPEG, WebP, GIF or AVIF file that the image processing of TYPO3 can convert.</source>
+                <target>Dieses Bild kann nicht an das Modell gesendet werden. Es muss eine PNG-, JPEG-, WebP-, GIF- oder AVIF-Datei sein, die die Bildverarbeitung von TYPO3 umwandeln kann.</target>
             </trans-unit>
             <trans-unit id="error.translation.notConfigured" resname="error.translation.notConfigured">
                 <source>Translation is not configured yet.</source>
