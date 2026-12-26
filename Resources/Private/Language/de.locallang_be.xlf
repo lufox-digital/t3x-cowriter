@@ -293,6 +293,14 @@
                 <source>Image analysis failed. Please try again.</source>
                 <target>Die Bildanalyse ist fehlgeschlagen. Bitte versuchen Sie es erneut.</target>
             </trans-unit>
+            <trans-unit id="error.vision.fileNotReadable" resname="error.vision.fileNotReadable">
+                <source>The image file cannot be read. It is missing, or you have no permission to read it.</source>
+                <target>Die Bilddatei kann nicht gelesen werden. Sie fehlt, oder Sie dürfen sie nicht lesen.</target>
+            </trans-unit>
+            <trans-unit id="error.vision.fileNotUsable" resname="error.vision.fileNotUsable">
+                <source>This image cannot be sent to the model. It must be a PNG, JPEG, WebP, GIF or AVIF file that the image processing of TYPO3 can convert.</source>
+                <target>Dieses Bild kann nicht an das Modell gesendet werden. Es muss eine PNG-, JPEG-, WebP-, GIF- oder AVIF-Datei sein, die die Bildverarbeitung von TYPO3 umwandeln kann.</target>
+            </trans-unit>
             <trans-unit id="error.translation.notConfigured" resname="error.translation.notConfigured">
                 <source>Translation is not configured yet.</source>
                 <target>Die Übersetzung ist noch nicht konfiguriert.</target>
@@ -564,6 +572,14 @@
             <trans-unit id="ckeditor.vision.done" resname="ckeditor.vision.done">
                 <source>Alt text generated</source>
                 <target>Alternativtext erzeugt</target>
+            </trans-unit>
+            <trans-unit id="ckeditor.vision.imageGone.title" resname="ckeditor.vision.imageGone.title">
+                <source>No alternative text set</source>
+                <target>Kein Alternativtext gesetzt</target>
+            </trans-unit>
+            <trans-unit id="ckeditor.vision.imageGone.message" resname="ckeditor.vision.imageGone.message">
+                <source>The image was removed or replaced, or the editor was closed, before the answer arrived.</source>
+                <target>Das Bild wurde entfernt oder ersetzt oder der Editor wurde geschlossen, bevor die Antwort kam.</target>
             </trans-unit>
             <trans-unit id="ckeditor.vision.failed" resname="ckeditor.vision.failed">
                 <source>Alt text generation failed</source>

@@ -44,7 +44,7 @@ The extension proposes, the editor decides what is saved. All requests go throug
 | [Suggestions for all fields](Documentation/Usage/FieldSuggestions.rst) of a record, each with a reason | Document header of the record form | On | |
 | [Writing dialog](Documentation/Usage/Dialog.rst): write, revise, shorten, extend with tasks, saved prompts or an own instruction | Rich text editor | With the RTE preset | Content tasks are optional |
 | [Translation](Documentation/Usage/Translation.rst) of the selected text | Rich text editor | With the RTE preset | DeepL is optional |
-| [Alternative texts](Documentation/Usage/AltText.rst) for images in the text | Rich text editor | With the RTE preset | A model that reads images; does not work with images of rte_ckeditor_image ([#333](https://github.com/lufox-digital/t3x-cowriter/issues/333)) |
+| [Alternative texts](Documentation/Usage/AltText.rst) for images in the text | Rich text editor | With the RTE preset | A model that reads images, and an RTE preset with the plugin of [rte_ckeditor_image](https://github.com/lufox-digital/t3x-rte_ckeditor_image) |
 | [Image generation](Documentation/Usage/Images.rst) | Rich text editor, file fields | Off (`image.enable`) | An OpenAI API key; in the rich text editor also an RTE preset with the plugin of [rte_ckeditor_image](https://github.com/lufox-digital/t3x-rte_ckeditor_image) |
 | [Inline suggestions](Documentation/Usage/InlineSuggestions.rst) while you type | Rich text editor | Off (`inlineSuggestions.enable`) | The RTE preset |
 | [Tabs or accordion](Documentation/Usage/TabsAccordion.rst) from a long text | Content elements with text | Off (`presentation.enable`) | [bootstrap_package](https://github.com/benjaminkott/bootstrap_package) |

@@ -200,9 +200,14 @@ Analyze an image and generate descriptive alt text.
         "prompt": "Generate a concise, descriptive alt text for this image."
     }
 
-``imageUrl`` is an absolute URL or a data URI. Without ``prompt``, the
-:ref:`configured instruction <configuration-alt-text>` is used. The optional
-``recordContext`` sets the language of the answer.
+``imageUrl`` is an absolute URL or a data URI. With ``fileUid``, the uid of a file
+in ``sys_file``, the server reads this file and does not use ``imageUrl``. It answers
+with status 403 when the file is missing, when it lies outside of a storage, or when
+the user may not read it. It answers with 422 when the file is no image that can be
+sent. One of the two fields is required.
+
+Without ``prompt``, the :ref:`configured instruction <configuration-alt-text>` is
+used. The optional ``recordContext`` sets the language of the answer.
 
 **Response (200):**
 
@@ -315,15 +320,15 @@ Error responses
 All endpoints use standard HTTP status codes:
 
 *   **400** — invalid JSON, missing required fields, or a field that is too long
-*   **403** — the function is off, or the backend user may not use the
-    configuration or the record
+*   **403** — the function is off, the image file is missing, or the backend user may
+    not use the configuration, the record or the image file
 *   **404** — the task or the configuration does not exist
 *   **409** — the LLM configuration of the task or of the site cannot be used, a tool
     asked for an approval, the list of saved prompts is full, or (tabs or accordion,
     audience variant) the record changed since the proposal or has translations that
     prevent the step
-*   **422** — the text is empty, too short or too long, or the field is the URL
-    segment of the root page of a site
+*   **422** — the text is empty, too short or too long, the file is no image that can
+    be sent, or the field is the URL segment of the root page of a site
 *   **429** — rate limit exceeded (with ``Retry-After``), or the AI budget is used up
     (with ``budgetExceeded`` in the answer)
 *   **500**, **502** — the request to the language model failed

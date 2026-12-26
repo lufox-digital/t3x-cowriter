@@ -109,9 +109,8 @@ Tasks
     ready and names that configuration.
 
 Describe an image and translate
-    The state covers model and configuration, not the images of an RTE plugin
-    (:ref:`known limit <usage-vision>`). Both use nr-llm's generic call, which runs on the default configuration only when
-    that has a model and is not limited to backend groups. Image descriptions
+    Both use nr-llm's generic call, which runs on the default configuration only
+    when that has a model and is not limited to backend groups. Image descriptions
     also need a model marked as able to read images. Translation uses a
     specialized translator such as DeepL first when one is available; the
     language pairs it does not support go to the generic call. Without a
