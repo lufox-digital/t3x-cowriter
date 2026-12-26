@@ -822,8 +822,13 @@ export class Cowriter extends Plugin {
                     if (!result?.success || !result.tasks?.length) {
                         Notification.info(
                             t('ckeditor.tasks.none.title', 'No tasks configured'),
-                            t('ckeditor.tasks.none.message', 'Create tasks in the LLM module first.'),
-                            5,
+                            t(
+                                'ckeditor.tasks.none.message',
+                                'There is no active task of the category "content". An administrator can create tasks with the '
+                                + 'use-case pack "Editorial Starter": vendor/bin/typo3 nrllm:usecasepack:install editorial-starter. '
+                                + 'The writing dialog also works without a task.',
+                            ),
+                            15,
                         );
                         return;
                     }

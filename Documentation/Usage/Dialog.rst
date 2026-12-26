@@ -17,7 +17,7 @@ prompts or your own instruction.
     :guilabel:`Cowriter - AI text completion` (typewriter)
 :After the installation: Appears when the :ref:`RTE preset <configuration-rte>` is
     set
-:Needs: A text model and at least one :ref:`content task <configuration-tasks>`
+:Needs: A text model. :ref:`Content tasks <configuration-tasks>` are optional
 :Setup: :ref:`Configuration of the writing dialog <configuration-dialog>`
 
 1.  Open a content element and place the cursor in its rich text field
@@ -44,7 +44,8 @@ What you can set
     for a teaser". The description below the menu says what the task does. Its
     instruction appears in the field :guilabel:`Instruction`, where you can
     change it for this request. :guilabel:`Custom instruction` starts with an
-    empty field.
+    empty field. Without a content task, the list holds only
+    :guilabel:`Custom instruction` and your saved prompts.
 
 **Saved prompts**
     Below the instruction, :guilabel:`Save as prompt` stores the current
@@ -170,13 +171,11 @@ Tasks menu
 The button :guilabel:`Cowriter - Tasks` (document icon) lists the same tasks as the
 dialog. A click on a task opens the dialog with this task chosen; check the
 instruction and click :guilabel:`Execute`. The list is loaded once per editing
-session: reload the page to see a new task.
+session: reload the page to see a new task. Without a content task, the button
+shows a notice that says how an administrator creates tasks.
 
 Known limits
 ============
 
 *   The text for the model can have up to 32,768 characters including its HTML.
     The dialog refuses a longer text: select a part of it.
-*   Without an active content task the dialog shows only the notice "No tasks
-    configured", also for your own instruction and saved prompts
-    (`issue 337 <https://github.com/lufox-digital/t3x-cowriter/issues/337>`__).

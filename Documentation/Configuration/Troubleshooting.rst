@@ -44,7 +44,8 @@ that stopped it is named in the message: change it under
 No tasks configured
 ===================
 
-The writing dialog or the tasks menu shows "No tasks configured":
+The tasks menu shows "No tasks configured", or the writing dialog lists only
+:guilabel:`Custom instruction`:
 
 1.  Create at least one task, see :ref:`configuration-tasks`
 2.  Check under :guilabel:`AI` > :guilabel:`Authoring` > :guilabel:`Tasks` that the

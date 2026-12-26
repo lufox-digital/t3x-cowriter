@@ -38,7 +38,8 @@ The field suggestions in page properties and content elements work from now on.
 3. Create the content tasks
 ===========================
 
-The writing dialog needs at least one task. This command creates ten:
+The writing dialog works with an own instruction. Tasks give the editors prepared
+instructions. This command creates ten:
 
 ..  code-block:: bash
 

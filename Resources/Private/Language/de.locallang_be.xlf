@@ -670,8 +670,8 @@
                 <target>Keine Aufgaben konfiguriert</target>
             </trans-unit>
             <trans-unit id="ckeditor.tasks.none.message" resname="ckeditor.tasks.none.message">
-                <source>Create tasks in the LLM module first.</source>
-                <target>Legen Sie zuerst Aufgaben im LLM-Modul an.</target>
+                <source>There is no active task of the category "content". An administrator can create tasks with the use-case pack "Editorial Starter": vendor/bin/typo3 nrllm:usecasepack:install editorial-starter. The writing dialog also works without a task.</source>
+                <target>Es gibt keine aktive Aufgabe der Kategorie „content“. Ein Administrator kann Aufgaben mit dem Paket „Editorial Starter“ anlegen: vendor/bin/typo3 nrllm:usecasepack:install editorial-starter. Der Schreibdialog funktioniert auch ohne Aufgabe.</target>
             </trans-unit>
             <trans-unit id="ckeditor.tasks.loadFailed" resname="ckeditor.tasks.loadFailed">
                 <source>Failed to load tasks</source>
@@ -684,38 +684,6 @@
             <trans-unit id="ckeditor.tasks.failed" resname="ckeditor.tasks.failed">
                 <source>Task failed</source>
                 <target>Aufgabe fehlgeschlagen</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.description" resname="ckeditor.dialog.noTasks.description">
-                <source>The Cowriter needs at least one active task with category "content" to work. Tasks define what the AI should do with your text (e.g., improve, summarize, translate).</source>
-                <target>Der Cowriter benötigt mindestens eine aktive Aufgabe der Kategorie „content“. Aufgaben legen fest, was die KI mit Ihrem Text tun soll (z. B. verbessern, zusammenfassen, übersetzen).</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.steps" resname="ckeditor.dialog.noTasks.steps">
-                <source>To set up tasks:</source>
-                <target>So richten Sie Aufgaben ein:</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step1" resname="ckeditor.dialog.noTasks.step1">
-                <source>1. Go to %s</source>
-                <target>1. Öffnen Sie %s</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step1.path" resname="ckeditor.dialog.noTasks.step1.path">
-                <source>AI → Authoring → Tasks</source>
-                <target>AI → Inhalte → Aufgaben</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step2" resname="ckeditor.dialog.noTasks.step2">
-                <source>2. Create tasks with category %s</source>
-                <target>2. Legen Sie Aufgaben der Kategorie %s an</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step3" resname="ckeditor.dialog.noTasks.step3">
-                <source>3. Make sure they are %s</source>
-                <target>3. Stellen Sie sicher, dass sie %s sind</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.noTasks.step3.active" resname="ckeditor.dialog.noTasks.step3.active">
-                <source>active</source>
-                <target>aktiv</target>
-            </trans-unit>
-            <trans-unit id="ckeditor.dialog.button.close" resname="ckeditor.dialog.button.close">
-                <source>Close</source>
-                <target>Schließen</target>
             </trans-unit>
             <trans-unit id="ckeditor.dialog.button.cancel" resname="ckeditor.dialog.button.cancel">
                 <source>Cancel</source>

@@ -70,8 +70,8 @@ Create the content tasks
 ========================
 
 The writing dialog offers the active :ref:`tasks <nrllm:configuration-tasks>` of
-nr-llm with the category ``content``. An installation contains no such task, and
-without one the dialog shows only the notice "No tasks configured". The use-case
+nr-llm with the category ``content``. An installation contains no such task.
+Without one the dialog offers only an own instruction and the saved prompts. The use-case
 pack *Editorial Starter* of nr-llm creates ten of them, for example "Rewrite for
 clarity", "Correct spelling and grammar" and "Summarise for a teaser", together
 with one entry each for the audience and the tone of voice. It also creates the LLM

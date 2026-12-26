@@ -1653,6 +1653,20 @@ describe('Cowriter Plugin', () => {
             expect(mockGetTasks).toHaveBeenCalled();
         });
 
+        it('should say how to get tasks when there is none', async () => {
+            const { default: Notification } = await import('@typo3/backend/notification.js');
+            mockGetTasks.mockResolvedValueOnce({ success: true, tasks: [] });
+            const dropdown = componentCallbacks['cowriterTemplates']();
+            dropdown.isOpen = true;
+            await dropdown.fire('change:isOpen');
+
+            expect(Notification.info).toHaveBeenCalledWith(
+                'No tasks configured',
+                expect.stringContaining('vendor/bin/typo3 nrllm:usecasepack:install editorial-starter'),
+                expect.any(Number),
+            );
+        });
+
         it('should not load tasks when dropdown closes', async () => {
             const dropdown = componentCallbacks['cowriterTemplates']();
             dropdown.isOpen = false;
