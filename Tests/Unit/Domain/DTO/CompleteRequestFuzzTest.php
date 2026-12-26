@@ -52,7 +52,6 @@ final class CompleteRequestFuzzTest extends TestCase
         yield 'null byte at start' => ["\x00prompt", "\x00prompt"];
         yield 'null byte at end' => ["prompt\x00", "prompt\x00"];
         yield 'multiple null bytes' => ["\x00\x00\x00", "\x00\x00\x00"];
-        yield 'null byte in model prefix' => ["#cw:gpt\x00-4o Test", "#cw:gpt\x00-4o Test"];
     }
 
     #[Test]
@@ -247,18 +246,6 @@ final class CompleteRequestFuzzTest extends TestCase
     }
 
     #[Test]
-    public function fromRequestHandlesExtremelyLongModelName(): void
-    {
-        $longModel = str_repeat('a', 10000);
-        $dto       = CompleteRequest::fromRequest(
-            $this->createRequestWithJsonBody(['prompt' => '#cw:' . $longModel . ' test']),
-        );
-
-        // Model name should still be parsed (it matches the pattern)
-        $this->assertInstanceOf(CompleteRequest::class, $dto);
-    }
-
-    #[Test]
     public function fromRequestHandlesEmptyStringBody(): void
     {
         $bodyMock = $this->createStub(StreamInterface::class);
@@ -272,33 +259,6 @@ final class CompleteRequestFuzzTest extends TestCase
 
         $this->assertSame('', $dto->prompt);
         $this->assertFalse($dto->isValid());
-    }
-
-    #[Test]
-    #[DataProvider('modelOverrideEdgeCaseProvider')]
-    public function fromRequestHandlesModelOverrideEdgeCases(string $prompt, ?string $expectedModel, string $expectedPrompt): void
-    {
-        $dto = CompleteRequest::fromRequest($this->createRequestWithJsonBody(['prompt' => $prompt]));
-
-        $this->assertSame($expectedModel, $dto->modelOverride);
-        $this->assertSame($expectedPrompt, $dto->prompt);
-    }
-
-    /**
-     * @return iterable<string, array{string, ?string, string}>
-     */
-    public static function modelOverrideEdgeCaseProvider(): iterable
-    {
-        yield 'only prefix no model' => ['#cw: text', null, '#cw: text'];
-        yield 'prefix without space after model' => ['#cw:modeltext', null, '#cw:modeltext'];
-        yield 'double prefix' => ['#cw:gpt-4o #cw:claude test', 'gpt-4o', '#cw:claude test'];
-        yield 'prefix with newline' => ["#cw:gpt-4o\ntest", 'gpt-4o', 'test'];
-        yield 'prefix with tab' => ["#cw:gpt-4o\ttest", 'gpt-4o', 'test'];
-        yield 'case sensitive prefix' => ['#CW:gpt-4o test', null, '#CW:gpt-4o test'];
-        yield 'prefix mid-string' => ['hello #cw:gpt-4o test', null, 'hello #cw:gpt-4o test'];
-        yield 'model with all valid chars' => ['#cw:a-b_c.d:e/f test', 'a-b_c.d:e/f', 'test'];
-        yield 'model max valid length' => ['#cw:' . str_repeat('a', 256) . ' test', str_repeat('a', 256), 'test'];
-        yield 'model name too long' => ['#cw:' . str_repeat('a', 257) . ' test', null, '#cw:' . str_repeat('a', 257) . ' test'];
     }
 
     // ===================================================
@@ -444,7 +404,6 @@ final class CompleteRequestFuzzTest extends TestCase
             $dto = new CompleteRequest(
                 prompt: $prompt,
                 configuration: null,
-                modelOverride: null,
             );
 
             // Must not throw

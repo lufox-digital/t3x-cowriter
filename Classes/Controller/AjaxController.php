@@ -253,7 +253,7 @@ final readonly class AjaxController
      * Handle single completion requests with DTO-based processing.
      *
      * Expects JSON body with:
-     * - prompt: string prompt to complete (supports #cw:model prefix)
+     * - prompt: string prompt to complete
      * - configuration: optional configuration identifier
      * - options: optional array with temperature, maxTokens, etc.
      *

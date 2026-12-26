@@ -159,26 +159,25 @@ final class AjaxControllerIntegrationTest extends AbstractIntegrationTestCase
     }
 
     #[Test]
-    public function completeFlowWithModelPrefix(): void
+    public function completeFlowSendsAPromptWithAPrefixAsWritten(): void
     {
-        // Arrange: Model override prefix is now handled at prompt level (stripped),
-        // but model comes from configuration
         $config = $this->createLlmConfiguration();
         $this->configRepoMock->method('findDefault')->willReturn($config);
 
-        $response = $this->createCompletionResponse('Gemini response', 'gemini-2.0-flash');
-        $this->llmServiceMock->method('chatWithConfiguration')->willReturn($response);
+        $this->llmServiceMock
+            ->expects(self::once())
+            ->method('chatWithConfiguration')
+            ->with(
+                self::callback(static fn (array $messages): bool => $messages[count($messages) - 1]['content'] === '#cw:gemini-2.0-flash Make this better'),
+                self::identicalTo($config),
+            )
+            ->willReturn($this->createCompletionResponse('Better text', 'gpt-4o'));
 
-        // Act: Use model override prefix (prefix stripped from prompt, model from config)
-        $request = $this->createJsonRequest([
+        $result = $this->subject->completeAction($this->createJsonRequest([
             'prompt' => '#cw:gemini-2.0-flash Make this better',
-        ]);
-        $result = $this->subject->completeAction($request);
+        ]));
 
-        // Assert: Response is successful
-        $data = $this->assertSuccessfulJsonResponse($result);
-        self::assertSame('Gemini response', $data['content']);
-        self::assertSame('gemini-2.0-flash', $data['model']);
+        self::assertSame('gpt-4o', $this->assertSuccessfulJsonResponse($result)['model']);
     }
 
     // =========================================================================

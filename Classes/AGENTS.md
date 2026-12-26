@@ -198,7 +198,6 @@ final readonly class CompleteRequest
     public function __construct(
         public string $prompt,
         public ?string $configuration,
-        public ?string $modelOverride,
     ) {}
 }
 ```
