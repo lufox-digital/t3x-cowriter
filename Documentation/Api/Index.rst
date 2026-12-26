@@ -128,7 +128,9 @@ Reference pages are read only with the last four scopes.
 Optional fields are ``audience`` and ``tone`` (uid of a prompt snippet), ``length``
 (-2 to 2), ``variants`` (1 to 3), ``useTools`` (boolean) and
 ``editorCapabilities`` (text). ``/cowriter/task-stream`` takes the same request,
-answers with Server-Sent Events and ignores ``variants`` and ``useTools``.
+answers with Server-Sent Events and ignores ``variants`` and ``useTools``. A refusal
+before the stream starts, for example an invalid request or a used-up budget, is a
+JSON response as described above.
 
 Translation
 ===========

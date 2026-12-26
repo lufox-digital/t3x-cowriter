@@ -92,15 +92,14 @@ To write a task of your own:
 2.  Create a task with the category ``content``
 3.  Enter a name, a description and an identifier; the editor sees name and
     description
-4.  Write the prompt. ``{{input}}`` stands for the text of the editor
+4.  Write the prompt. The dialog sends the text of the editor along with it. The
+    placeholder ``{{input}}`` of nr-llm is not needed here: the dialog removes it
 
 ..  code-block:: text
     :caption: Example prompt
 
     Rewrite the following text for readers who do not know the topic. Keep all
     facts. Return only the rewritten text.
-
-    {{input}}
 
 A task can name its own LLM configuration. Without one, the configuration that
 the site of the record names runs, and otherwise the default configuration.

@@ -162,8 +162,8 @@
                 <target>Sites mit eigener Konfiguration</target>
             </trans-unit>
             <trans-unit id="readiness.sites.intro" resname="readiness.sites.intro">
-                <source>These sites name their own configuration in their site settings. In the dialog, a task without its own configuration and a custom instruction use it instead of the default when they run on a saved record of the site; field suggestions keep the default. Each row is checked with your access.</source>
-                <target>Diese Sites nennen in ihren Site-Einstellungen eine eigene Konfiguration. Im Dialog nutzen eine Aufgabe ohne eigene Konfiguration und eine eigene Anweisung sie statt der Standardkonfiguration, wenn sie für einen gespeicherten Datensatz der Site laufen; die Feldvorschläge bleiben bei der Standardkonfiguration. Jede Zeile wird mit Ihren Rechten geprüft.</target>
+                <source>These sites name their own configuration in their site settings. In the dialog, a task without its own configuration and a custom instruction use it instead of the default when they run on a saved record of the site and the editor picks no other configuration; field suggestions keep the default. Each row is checked with your access.</source>
+                <target>Diese Sites nennen in ihren Site-Einstellungen eine eigene Konfiguration. Im Dialog nutzen eine Aufgabe ohne eigene Konfiguration und eine eigene Anweisung sie statt der Standardkonfiguration, wenn sie für einen gespeicherten Datensatz der Site laufen und im Dialog keine andere Konfiguration gewählt ist; die Feldvorschläge bleiben bei der Standardkonfiguration. Jede Zeile wird mit Ihren Rechten geprüft.</target>
             </trans-unit>
             <trans-unit id="readiness.action.dialog" resname="readiness.action.dialog">
                 <source>Write and rewrite in the dialog</source>

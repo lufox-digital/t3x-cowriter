@@ -177,6 +177,8 @@ session: reload the page to see a new task.
 Known limits
 ============
 
+*   The text for the model can have up to 32,768 characters including its HTML.
+    The dialog refuses a longer text: select a part of it.
 *   In a **saved** record of another table than content elements and pages, for
     example a news record or an accordion item, the dialog answers "Invalid
     task execution request." (`issue 334 <https://github.com/lufox-digital/t3x-cowriter/issues/334>`__). Translation and inline suggestions

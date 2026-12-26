@@ -58,7 +58,8 @@ names the reason.
 
     Inline translation requires text to be selected. A warning
     notification appears if no text is selected. To translate the whole text
-    of the field, select all of it first.
+    of the field, select all of it first. A selection can have up to 32,768
+    characters including its HTML. Translate a longer text in parts.
 
 ..  tip::
 
