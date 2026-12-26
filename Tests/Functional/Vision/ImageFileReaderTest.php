@@ -240,6 +240,11 @@ final class ImageFileReaderTest extends FunctionalTestCase
             }
         }
 
+        // Set by the input image-processor of the shared ci.yml.
+        if (getenv('CI_IMAGE_PROCESSOR') === 'true') {
+            self::fail('This job promises an image processor, and neither GraphicsMagick nor ImageMagick is in /usr/bin.');
+        }
+
         self::markTestSkipped('Neither GraphicsMagick nor ImageMagick is installed.');
     }
 
