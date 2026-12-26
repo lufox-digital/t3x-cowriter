@@ -960,8 +960,19 @@ export class CowriterDialog {
         /** @type {Array<{kind?: string, message?: string}>} the hints of the answer in resultContent */
         let resultHints = [];
         const hasSelection = Boolean(selectedText && selectedText.trim().length > 0);
-        let currentContext = hasSelection ? selectedText : fullContent;
-        const originalContext = currentContext;
+        const scopeSelect = container.querySelector('[data-role="scope-select"]');
+        // "Full content" works on the whole field, every other scope on the
+        // selection when there is one.
+        const worksOnSelection = () => hasSelection && scopeSelect.value !== 'text';
+        const editorText = () => (worksOnSelection() ? selectedText : fullContent);
+        /** @type {string|null} the answer the next request refines; null while there is none */
+        let refinedText = null;
+        let previewShowsEditorText = true;
+        scopeSelect.addEventListener('change', () => {
+            if (previewShowsEditorText) {
+                container.querySelector('[data-role="result-preview"]').textContent = editorText();
+            }
+        });
 
         return new Promise((resolve, reject) => {
             let modal;
@@ -1012,11 +1023,12 @@ export class CowriterDialog {
                 container.querySelectorAll('[data-role="run-notice"]').forEach((notice) => notice.remove());
                 resultContent = '';
                 resultHints = [];
-                currentContext = originalContext;
+                refinedText = null;
 
                 const preview = container.querySelector('[data-role="result-preview"]');
                 preview.replaceChildren();
-                preview.textContent = originalContext;
+                preview.textContent = editorText();
+                previewShowsEditorText = true;
                 preview.classList.add('cowriter-result--empty');
 
                 container.querySelector('[data-role="model-info"]').style.display = 'none';
@@ -1036,6 +1048,8 @@ export class CowriterDialog {
 
                 const preview = container.querySelector('[data-role="result-preview"]');
                 const modelInfo = container.querySelector('[data-role="model-info"]');
+                const inputText = refinedText ?? editorText();
+                previewShowsEditorText = false;
                 preview.replaceChildren();
                 const spinner = document.createElement('span');
                 spinner.className = 'spinner-border spinner-border-sm me-2';
@@ -1051,8 +1065,8 @@ export class CowriterDialog {
                     const taskUid = taskSelect.options[taskSelect.selectedIndex]?.dataset.promptUid
                         ? 0
                         : parseInt(taskSelect.value, 10);
-                    const contextScope = container.querySelector('[data-role="scope-select"]').value;
-                    const contextType = hasSelection ? 'selection' : 'content_element';
+                    const contextScope = scopeSelect.value;
+                    const contextType = worksOnSelection() ? 'selection' : 'content_element';
                     const instruction = container.querySelector(
                         '[data-role="instruction"]',
                     ).value.trim();
@@ -1070,15 +1084,14 @@ export class CowriterDialog {
                     const configuration = container.querySelector('[data-role="configuration-select"]')?.value || '';
                     const style = this._readStyle(container);
 
-                    const inputText = currentContext;
                     activeRequest = new AbortController();
                     const result = this._canStream() && style.variants === 1 && !style.useTools
                         ? await this._streamTask(preview, {
-                            taskUid, context: currentContext, contextType, instruction, editorCapabilities,
+                            taskUid, context: inputText, contextType, instruction, editorCapabilities,
                             contextScope, recordContext, referencePages, configuration, ...style,
                         }, activeRequest.signal)
                         : await this._service.executeTask(
-                            taskUid, currentContext, contextType, instruction, editorCapabilities,
+                            taskUid, inputText, contextType, instruction, editorCapabilities,
                             contextScope, recordContext, referencePages, activeRequest.signal, configuration, style,
                         );
                     activeRequest = null;
@@ -1088,7 +1101,7 @@ export class CowriterDialog {
                         const sanitized = safeBody.innerHTML;
                         preview.replaceChildren(...Array.from(safeBody.childNodes));
                         resultContent = sanitized;
-                        currentContext = sanitized;
+                        refinedText = sanitized;
                         state = 'result';
                         preview.classList.remove('cowriter-result--empty');
 
@@ -1123,7 +1136,7 @@ export class CowriterDialog {
                                 const html = chosen.innerHTML;
                                 preview.replaceChildren(...Array.from(chosen.childNodes));
                                 resultContent = html;
-                                currentContext = html;
+                                refinedText = html;
                             }));
                         }
 
@@ -1161,7 +1174,7 @@ export class CowriterDialog {
                     const message = error?.budgetExceeded
                         ? error.message
                         : t('ckeditor.dialog.error', 'Error: %s', error.message);
-                    this._showDebugDetails(container, {error: error.message}, currentContext, '');
+                    this._showDebugDetails(container, {error: error.message}, inputText, '');
                     if (!keepTheAnswer(message, error.statusUrl)) {
                         preview.textContent = message;
                         if (error.statusUrl) {

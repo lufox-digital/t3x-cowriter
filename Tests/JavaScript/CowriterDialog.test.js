@@ -1043,6 +1043,109 @@ describe('CowriterDialog', () => {
             expect(result.content).toBe('Improved text content');
         });
 
+        it('should send the whole field for the scope "Full content" while text is selected', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'one paragraph and the rest of the field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            expect(scopeSelect.value).toBe('selection');
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+
+            // The preview shows what will be sent.
+            const preview = document.querySelector('[data-role="result-preview"]');
+            expect(preview.textContent).toBe('one paragraph and the rest of the field');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+            const [, context, contextType, , , contextScope] = mockService.executeTask.mock.calls[0];
+            expect({ context, contextType, contextScope }).toEqual({
+                context: 'one paragraph and the rest of the field',
+                contextType: 'content_element',
+                contextScope: 'text',
+            });
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
+        it.each(['selection', 'element', 'page', 'ancestors_1', 'ancestors_2'])(
+            'should send the selected text for the scope %s',
+            async (scope) => {
+                const dialog = new CowriterDialog(mockService);
+                const recordContext = { table: 'tt_content', uid: 42, field: 'bodytext' };
+                const showPromise = dialog.show('one paragraph', 'one paragraph and the rest', '', recordContext);
+                await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+                // Through "Full content" and back: the last choice counts.
+                const scopeSelect = document.querySelector('[data-role="scope-select"]');
+                for (const value of ['text', scope]) {
+                    scopeSelect.value = value;
+                    scopeSelect.dispatchEvent(new Event('change'));
+                }
+
+                document.querySelector('[name="execute"]').click();
+                await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalled());
+                expect(mockService.executeTask.mock.calls[0].slice(1, 3)).toEqual(['one paragraph', 'selection']);
+
+                document.querySelector('[name="cancel"]').click();
+                await showPromise.catch(() => {});
+            },
+        );
+
+        it('should refine the answer after a change of the scope, and start again from the scope after Reset', async () => {
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'the whole field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const preview = document.querySelector('[data-role="result-preview"]');
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(preview.textContent).toBe('Improved text content'));
+
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+            expect(preview.textContent).toBe('Improved text content');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(2));
+            expect(mockService.executeTask.mock.calls[1][1]).toBe('Improved text content');
+            await vi.waitFor(() => expect(preview.textContent).toBe('Improved text content'));
+
+            document.querySelector('[name="reset"]').click();
+            expect(preview.textContent).toBe('the whole field');
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(3));
+            expect(mockService.executeTask.mock.calls[2][1]).toBe('the whole field');
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
+        it('should keep the error message when the scope changes after a failed request', async () => {
+            mockService.executeTask.mockRejectedValueOnce(new Error('Provider down'));
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('one paragraph', 'the whole field');
+            await vi.waitFor(() => expect(document.querySelector('[name="execute"]')).not.toBeNull());
+
+            const preview = document.querySelector('[data-role="result-preview"]');
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(preview.textContent).toContain('Provider down'));
+
+            const scopeSelect = document.querySelector('[data-role="scope-select"]');
+            scopeSelect.value = 'text';
+            scopeSelect.dispatchEvent(new Event('change'));
+            expect(preview.textContent).toContain('Provider down');
+
+            document.querySelector('[name="execute"]').click();
+            await vi.waitFor(() => expect(mockService.executeTask).toHaveBeenCalledTimes(2));
+            expect(mockService.executeTask.mock.calls[1][1]).toBe('the whole field');
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
         it('should send taskUid=0 and custom instruction for Custom mode', async () => {
             const dialog = new CowriterDialog(mockService);
             const showPromise = dialog.show('text', 'full');

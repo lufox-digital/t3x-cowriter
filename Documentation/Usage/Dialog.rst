@@ -102,9 +102,9 @@ What you can set
 
     *   **Selection** — only the highlighted text (pre-selected when
         you have a selection)
-    *   **Full content** — the entire editor content. It needs an empty
-        selection: while text is selected, the AI receives only the
-        selection (`issue 338 <https://github.com/lufox-digital/t3x-cowriter/issues/338>`__).
+    *   **Full content** — the entire editor content, also while text is
+        selected. :guilabel:`Insert` still replaces only the text you had
+        selected.
     *   **Content element** — header, subheader and text of this element
     *   **Page content** — the same three fields of up to 50 visible elements
         on the page
