@@ -1,0 +1,3 @@
+- The description names the whole range of functions: writing, revising and translating content, suggestions for page titles, URLs, SEO and social media texts, and the functions an administrator can switch on. It named only the part in CKEditor.
+- The manual has one page per function, a table of all functions with their state after the installation, and new screenshots from TYPO3 14.3. The README is a short overview that links to the manual.
+- The documentation link in `composer.json` leads to docs.typo3.org, and the keywords name the functions.

@@ -9,9 +9,16 @@
 API Reference
 =============
 
-The Cowriter extension exposes several AJAX endpoints under
-``/typo3/ajax/cowriter/``. All endpoints require an authenticated
-backend session.
+The extension registers 29 AJAX routes under ``/typo3/ajax/cowriter/``. All of them
+need an authenticated backend session and the token that TYPO3 adds to the URL of
+a route. They serve the JavaScript of the extension; the list of all routes with
+their controllers is in
+`docs/ARCHITECTURE.md
+<https://github.com/lufox-digital/t3x-cowriter/blob/main/docs/ARCHITECTURE.md>`__.
+
+This page describes the routes that a script of your own can use. The user
+interface of the extension does not call the routes marked with *not used by the
+user interface*.
 
 .. contents::
    :local:
@@ -19,10 +26,13 @@ backend session.
 Common response format
 ======================
 
-All endpoints return JSON with a ``success`` boolean. On error,
-an ``error`` string describes the problem.
+All endpoints except the two streaming routes return JSON with a ``success``
+boolean. On error, an ``error`` string describes the problem.
 
-Rate limit headers are included on every response:
+Responses of routes that count against the rate limit carry these headers. Not
+counted are ``configurations``, ``style-options``, ``tasks``, ``context``,
+``page-search``, ``budget-status``, ``image-context``, ``presentation-switch`` and
+``variant-show``.
 
 *   ``X-RateLimit-Limit`` — maximum requests per window
 *   ``X-RateLimit-Remaining`` — requests remaining in current window
@@ -37,7 +47,7 @@ POST /cowriter/complete
 -----------------------
 
 Generate a completion from a prompt using the default or specified
-LLM configuration.
+LLM configuration. Not used by the user interface.
 
 **Request body:**
 
@@ -71,8 +81,10 @@ LLM configuration.
 POST /cowriter/stream
 ---------------------
 
-Stream a completion via Server-Sent Events (SSE). Same request format
-as ``/cowriter/complete``.
+Return a completion in the format of Server-Sent Events (SSE). Same request format
+as ``/cowriter/complete``. The server collects all chunks and sends them when the
+answer is complete. The route ``/cowriter/task-stream`` sends them while the model
+writes. Not used by the user interface.
 
 Returns ``text/event-stream`` with JSON chunks:
 
@@ -100,6 +112,7 @@ Execute a predefined task with context assembly.
         "context": "<p>Current editor content</p>",
         "contextType": "content_element",
         "contextScope": "element",
+        "recordContext": {"table": "tt_content", "uid": 123, "field": "bodytext"},
         "configuration": "openai-default",
         "referencePages": [
             {"pid": 42, "relation": "style guide"}
@@ -108,7 +121,14 @@ Execute a predefined task with context assembly.
 
 ``taskUid`` is the ``tx_nrllm_task`` record uid. ``contextType`` is one of
 ``selection`` or ``content_element``; ``contextScope`` is one of ``selection``,
-``text``, ``element``, ``page``, ``ancestors_1``, ``ancestors_2``.
+``text``, ``element``, ``page``, ``ancestors_1``, ``ancestors_2``. The last four need
+``recordContext``. ``recordContext`` accepts the tables ``tt_content`` and ``pages``.
+Reference pages are read only with the last four scopes.
+
+Optional fields are ``audience`` and ``tone`` (uid of a prompt snippet), ``length``
+(-2 to 2), ``variants`` (1 to 3), ``useTools`` (boolean) and
+``editorCapabilities`` (text). ``/cowriter/task-stream`` takes the same request,
+answers with Server-Sent Events and ignores ``variants`` and ``useTools``.
 
 Translation
 ===========
@@ -133,7 +153,8 @@ Translate text to a target language.
     }
 
 ``formality`` defaults to ``"default"``, ``domain`` defaults to
-``"general"``. ``configuration`` is optional.
+``"general"``. ``configuration`` is optional; with it, the language model of this
+configuration translates, also when DeepL supports the language.
 
 **Response (200):**
 
@@ -150,6 +171,9 @@ Translate text to a target language.
             "totalTokens": 40
         }
     }
+
+When a specialized translator such as DeepL translates, the answer has the field
+``translator`` and no ``usage``.
 
 Vision / Alt text
 =================
@@ -170,8 +194,9 @@ Analyze an image and generate descriptive alt text.
         "prompt": "Generate a concise, descriptive alt text for this image."
     }
 
-The ``prompt`` defaults to a standard alt text generation prompt
-if omitted.
+``imageUrl`` is an absolute URL or a data URI. Without ``prompt``, the
+:ref:`configured instruction <configuration-alt-text>` is used. The optional
+``recordContext`` sets the language of the answer.
 
 **Response (200):**
 
@@ -197,7 +222,8 @@ Templates
 GET /cowriter/templates
 -----------------------
 
-List available prompt templates (tasks with ``category = 'content'``).
+List the active tasks of all categories. Not used by the user interface; the tasks
+menu reads ``/cowriter/tasks``, which returns the tasks of the category ``content``.
 
 **Response (200):**
 
@@ -223,19 +249,18 @@ Tool calling
 POST /cowriter/tools
 --------------------
 
-Execute an LLM request with tool calling capabilities.
+Run a prompt that may call the tools of nr-llm. Not used by the user interface.
 
 **Request body:**
 
 .. code-block:: json
 
     {
-        "prompt": "Find all headings in the content",
-        "tools": ["query_content"]
+        "prompt": "Which pages mention the ferry?"
     }
 
-``tools`` is an optional array of tool names to enable. If omitted,
-all available tools are enabled.
+``tools`` is an optional array with the names of nr-llm tools. Without it, the model
+may use all tools that are enabled in nr-llm for this backend user.
 
 **Response (200):**
 
@@ -243,9 +268,9 @@ all available tools are enabled.
 
     {
         "success": true,
-        "content": "I found 3 headings...",
-        "toolCalls": [],
-        "finishReason": "stop",
+        "content": "Two pages mention the ferry...",
+        "iterations": 2,
+        "truncated": false,
         "usage": {
             "promptTokens": 100,
             "completionTokens": 50,
@@ -283,14 +308,23 @@ Error responses
 
 All endpoints use standard HTTP status codes:
 
-*   **400** — Invalid JSON, missing required fields, or fields exceeding
-    maximum length (32 KB)
-*   **429** — Rate limit exceeded (includes ``Retry-After`` header)
-*   **500** — LLM service error
+*   **400** — invalid JSON, missing required fields, or a field that is too long
+*   **403** — the function is off, or the backend user may not use the
+    configuration or the record
+*   **404** — the task or the configuration does not exist
+*   **409** — the LLM configuration of the task or of the site cannot be used, a tool
+    asked for an approval, the list of saved prompts is full, or (tabs or accordion,
+    audience variant) the record changed since the proposal or has translations that
+    prevent the step
+*   **422** — the text is empty, too short or too long, or the field is the URL
+    segment of the root page of a site
+*   **429** — rate limit exceeded (with ``Retry-After``), or the AI budget is used up
+    (with ``budgetExceeded`` in the answer)
+*   **500**, **502** — the request to the language model failed
 
 .. code-block:: json
 
     {
         "success": false,
-        "error": "Missing or empty text parameter."
+        "error": "Missing text or targetLanguage parameter."
     }
