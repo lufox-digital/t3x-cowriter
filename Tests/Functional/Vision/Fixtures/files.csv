@@ -11,3 +11,5 @@
 ,6,0,1,2,"/user_upload/fake.png","","","png","image/png","fake.png","",9,0
 ,7,0,0,2,"/typo3temp/outside.png","","","png","image/png","outside.png","",70,0
 ,8,0,99,2,"/user_upload/photo.png","","","png","image/png","photo.png","",70,0
+,9,0,1,2,"/user_upload/photo.jpg","","","jpg","image/jpeg","photo.jpg","",300,0
+,10,0,1,2,"/user_upload/wide.png","","","png","image/png","wide.png","",75,0

@@ -16,7 +16,6 @@ use Netresearch\NrLlm\Domain\Repository\LlmConfigurationRepository;
 use Netresearch\NrLlm\Domain\Repository\TaskRepository;
 use Netresearch\NrLlm\Service\Feature\TranslationServiceInterface;
 use Netresearch\NrLlm\Service\Feature\VisionServiceInterface;
-use Netresearch\NrLlm\Service\Tool\Vision\ImageDownscalerInterface;
 use Netresearch\T3Cowriter\Controller\TemplateController;
 use Netresearch\T3Cowriter\Controller\TranslationController;
 use Netresearch\T3Cowriter\Controller\VisionController;
@@ -87,7 +86,7 @@ final class NewFeatureWorkflowTest extends AbstractE2ETestCase
             $context,
             $this->logger,
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
-            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), new Context()),
         );
 
         return [
@@ -254,7 +253,7 @@ final class NewFeatureWorkflowTest extends AbstractE2ETestCase
             $stack['context'],
             $this->logger,
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
-            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), new Context()),
         );
 
         // Act

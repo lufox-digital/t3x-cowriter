@@ -30,9 +30,26 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 final class ImageFileReaderTest extends FunctionalTestCase
 {
     /**
-     * A 2x1 PNG.
+     * A PNG of 8 x 8 pixels with the maker of a camera, "TestCam", and a GPS
+     * position in its Exif data. It needs no scaling, so TYPO3 would hand it
+     * back as it is.
      */
-    private const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg==';
+    private const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAAYGVYSWZNTQAqAAAACAACAQ8AAgAAAAgAAAAmiCUABAAAAAEAAAAu'
+        . 'AAAAAFRlc3RDYW0AAAIAAQACAAAAAk4AAAAAAgAFAAAAAwAAAEgAAAAzAAAAAQAAABQAAAABAAAAGAAAAAHC+Wz9AAAAEElEQVR4'
+        . '2mNsYIAAJgaKGAAmCACQtTEKkQAAAABJRU5ErkJggg==';
+
+    /**
+     * The same as a JPEG.
+     */
+    private const JPEG_BASE64 = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QBoRXhpZgAATU0AKgAAAAgAAgEPAAIAAAAIAAAAJoglAAQAAAABAAAALgAAAABUZXN0Q2Ft'
+        . 'AAACAAEAAgAAAAJOAAAAAAIABQAAAAMAAABIAAAAMwAAAAEAAAAUAAAAAQAAABgAAAAB/9sAQwBQNzxGPDJQRkFGWlVQX3jIgnhu'
+        . 'bnj1r7mRyP///////////////////////////////////////////////////8AACwgACAAIAQERAP/EABQAAQAAAAAAAAAAAAAA'
+        . 'AAAAAAD/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AD//2Q==';
+
+    /**
+     * A PNG of 2048 x 2 pixels.
+     */
+    private const WIDE_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAACAAAAAACAQAAAADk+wHxAAAAEklEQVR42mP8zzCyAdMI9z8DAAUjAQOp1K3SAAAAAElFTkSuQmCC';
 
     private const IN_THE_MOUNT = 1;
 
@@ -49,6 +66,10 @@ final class ImageFileReaderTest extends FunctionalTestCase
     private const OUTSIDE_OF_EVERY_STORAGE = 7;
 
     private const STORAGE_IS_GONE = 8;
+
+    private const JPEG_FILE = 9;
+
+    private const WIDE_FILE = 10;
 
     protected array $coreExtensionsToLoad = ['rte_ckeditor'];
 
@@ -67,10 +88,14 @@ final class ImageFileReaderTest extends FunctionalTestCase
         $fileadmin = Environment::getPublicPath() . '/fileadmin';
         GeneralUtility::mkdir_deep($fileadmin . '/user_upload');
         GeneralUtility::mkdir_deep($fileadmin . '/internal');
+        // The tests share the folder of the copies.
+        GeneralUtility::rmdir($fileadmin . '/_processed_', true);
         foreach (['user_upload/photo.png', 'internal/draft.png', 'user_upload/gone.png'] as $path) {
             file_put_contents($fileadmin . '/' . $path, base64_decode(self::PNG_BASE64, true));
         }
 
+        file_put_contents($fileadmin . '/user_upload/photo.jpg', base64_decode(self::JPEG_BASE64, true));
+        file_put_contents($fileadmin . '/user_upload/wide.png', base64_decode(self::WIDE_PNG_BASE64, true));
         GeneralUtility::mkdir_deep(Environment::getPublicPath() . '/typo3temp');
         file_put_contents(Environment::getPublicPath() . '/typo3temp/outside.png', base64_decode(self::PNG_BASE64, true));
         file_put_contents($fileadmin . '/user_upload/notes.txt', 'Some notes.');
@@ -90,11 +115,37 @@ final class ImageFileReaderTest extends FunctionalTestCase
 
     #[Test]
     #[DataProvider('usersWhoMayReadTheFile')]
-    public function anImageTheUserMayReadBecomesADataUri(int $userUid, int $fileUid): void
+    public function anImageTheUserMayReadBecomesACopyWithoutMetadata(int $userUid, int $fileUid): void
     {
+        $this->useTheImageProcessorOfThisMachine();
         $this->setUpBackendUser($userUid);
 
-        self::assertSame('data:image/png;base64,' . self::PNG_BASE64, $this->subject()->dataUri($fileUid));
+        $dataUri = $this->subject()->dataUri($fileUid);
+
+        self::assertStringStartsWith('data:image/png;base64,', $dataUri);
+        $copy = (string) base64_decode(substr($dataUri, 22), true);
+        self::assertSame($fileUid === self::WIDE_FILE ? [1024, 1] : [8, 8], array_slice((array) getimagesizefromstring($copy), 0, 2));
+        foreach (['TestCam', 'Exif' . "\0", 'eXIf'] as $metadata) {
+            self::assertStringNotContainsString($metadata, $copy);
+        }
+    }
+
+    /**
+     * Without a copy nothing leaves: the original file is no replacement.
+     */
+    #[Test]
+    #[DataProvider('usersWhoMayReadTheFile')]
+    public function withoutImageProcessingNoImageIsSent(int $userUid, int $fileUid): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_enabled'] = false;
+        $this->setUpBackendUser($userUid);
+
+        try {
+            $this->subject()->dataUri($fileUid);
+            self::fail('The file was sent.');
+        } catch (ImageFileException $exception) {
+            self::assertSame('error.vision.fileNotUsable', $exception->label);
+        }
     }
 
     /**
@@ -102,7 +153,9 @@ final class ImageFileReaderTest extends FunctionalTestCase
      */
     public static function usersWhoMayReadTheFile(): iterable
     {
-        yield 'an editor, a file in the mount' => [2, self::IN_THE_MOUNT];
+        yield 'an editor, a small PNG in the mount' => [2, self::IN_THE_MOUNT];
+        yield 'an editor, a small JPEG in the mount' => [2, self::JPEG_FILE];
+        yield 'an editor, a wide PNG in the mount' => [2, self::WIDE_FILE];
         yield 'an editor with a read-only mount' => [4, self::IN_THE_MOUNT];
         yield 'an administrator, a file outside every mount' => [9, self::OUTSIDE_THE_MOUNT];
     }
@@ -173,6 +226,21 @@ final class ImageFileReaderTest extends FunctionalTestCase
     public function theContainerWiresTheReaderIntoTheController(): void
     {
         self::assertInstanceOf(VisionController::class, $this->get(VisionController::class));
+    }
+
+    private function useTheImageProcessorOfThisMachine(): void
+    {
+        foreach (['GraphicsMagick' => 'gm', 'ImageMagick' => 'convert'] as $processor => $program) {
+            if (is_executable('/usr/bin/' . $program)) {
+                $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_enabled'] = true;
+                $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor']         = $processor;
+                $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor_path']    = '/usr/bin/';
+
+                return;
+            }
+        }
+
+        self::markTestSkipped('Neither GraphicsMagick nor ImageMagick is installed.');
     }
 
     private function subject(): ImageFileReader

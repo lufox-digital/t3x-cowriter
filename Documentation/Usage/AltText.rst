@@ -32,7 +32,7 @@ that has not been saved yet has no known language, and the model chooses one.
 An administrator sets what the text should contain
 (:ref:`configuration <configuration-alt-text>`).
 
-The model gets a copy of the image file with at most 1024 pixels on the longer
-side. The file is sent only when you may read it, so the button also works on a
-website that the provider cannot reach. PNG, JPEG, WebP and GIF files work, SVG
-files do not.
+The model gets a copy of the image with at most 1024 pixels on the longer side.
+The copy has no metadata, for example the place where a photo was taken. It is
+sent only when you may read the file. The button also works on a website that the
+provider cannot reach. PNG, JPEG, WebP and GIF files work, SVG files do not.

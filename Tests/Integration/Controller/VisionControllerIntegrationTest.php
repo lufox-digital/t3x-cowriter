@@ -12,7 +12,6 @@ namespace Netresearch\T3Cowriter\Tests\Integration\Controller;
 use Netresearch\NrLlm\Domain\Model\UsageStatistics;
 use Netresearch\NrLlm\Domain\Model\VisionResponse;
 use Netresearch\NrLlm\Service\Feature\VisionServiceInterface;
-use Netresearch\NrLlm\Service\Tool\Vision\ImageDownscalerInterface;
 use Netresearch\T3Cowriter\Controller\VisionController;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
@@ -71,7 +70,7 @@ final class VisionControllerIntegrationTest extends AbstractIntegrationTestCase
             $this->contextMock,
             new NullLogger(),
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
-            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), new Context()),
         );
     }
 

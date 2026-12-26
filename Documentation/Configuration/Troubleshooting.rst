@@ -77,7 +77,7 @@ the image or in its caption is not enough.
 ========================================
 
 The file is no PNG, JPEG, WebP or GIF file, or the image processing of TYPO3 cannot
-create a smaller copy. Test it with the card :guilabel:`Image Processing` of the
+create a copy. Test it with the card :guilabel:`Image Processing` of the
 module :guilabel:`System` > :guilabel:`Environment` (TYPO3 14) or
 :guilabel:`Admin Tools` > :guilabel:`Environment` (TYPO3 13).
 
