@@ -10,6 +10,22 @@ Releases before the switch keep their original format below.
 
 ## [Unreleased]
 
+## [3.28.14] - 2026-12-26
+
+### Removed
+
+- The prefix `#cw:<model>` is no longer cut from a prompt for `/cowriter/complete` and `/cowriter/stream`. It never selected a model; the field `configuration` does ([#336](https://github.com/lufox-digital/t3x-cowriter/issues/336)).
+
+### Fixed
+
+- The writing dialog works in rich text fields of every table. It refused saved records outside `tt_content` and `pages` ([#334](https://github.com/lufox-digital/t3x-cowriter/issues/334)).
+- The writing dialog opens without a content task, with an own instruction and the saved prompts ([#337](https://github.com/lufox-digital/t3x-cowriter/issues/337)).
+- "Full content" sends the whole field while text is selected. It sent only the selection ([#338](https://github.com/lufox-digital/t3x-cowriter/issues/338)).
+- Reference pages also reach the model with the scopes "Selection" and "Full content" ([#335](https://github.com/lufox-digital/t3x-cowriter/issues/335)).
+- "Generate alt text" works with images of rte_ckeditor_image. The server sends a copy of the image when the editor may read the file, with at most 1024 pixels on the longer side and without metadata such as the GPS position ([#333](https://github.com/lufox-digital/t3x-cowriter/issues/333)).
+- On TYPO3 13, "Generate image" says that an image was stored but not inserted when the editor was closed in the meantime ([#333](https://github.com/lufox-digital/t3x-cowriter/issues/333)).
+- The limit of 32,768 characters for a prompt of the two routes counts the spaces around it ([#343](https://github.com/lufox-digital/t3x-cowriter/pull/343)).
+
 ## [3.28.13] - 2026-12-26
 
 ### Changed
