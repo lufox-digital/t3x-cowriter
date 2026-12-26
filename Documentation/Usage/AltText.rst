@@ -35,4 +35,5 @@ An administrator sets what the text should contain
 The model gets a copy of the image with at most 1024 pixels on the longer side.
 The copy has no metadata, for example the place where a photo was taken. It is
 sent only when you may read the file. The button also works on a website that the
-provider cannot reach. PNG, JPEG, WebP and GIF files work, SVG files do not.
+provider cannot reach. PNG, JPEG, WebP and GIF files work, and AVIF files when the
+server can convert them. SVG files do not work.

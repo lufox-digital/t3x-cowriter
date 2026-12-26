@@ -76,10 +76,15 @@ the image or in its caption is not enough.
 "This image cannot be sent to the model"
 ========================================
 
-The file is no PNG, JPEG, WebP or GIF file, or the image processing of TYPO3 cannot
-create a copy. Test it with the card :guilabel:`Image Processing` of the
+The file is no PNG, JPEG, WebP, GIF or AVIF file, or the image processing of TYPO3
+cannot create a copy. Test it with the card :guilabel:`Image Processing` of the
 module :guilabel:`System` > :guilabel:`Environment` (TYPO3 14) or
 :guilabel:`Admin Tools` > :guilabel:`Environment` (TYPO3 13).
+
+TYPO3 remembers a failed attempt and does not process the file again. After a
+repair, remove the processed files with the card
+:guilabel:`Remove Temporary Assets` of the module :guilabel:`Maintenance`, which
+stands beside :guilabel:`Environment`.
 
 "Invalid task execution request"
 ================================

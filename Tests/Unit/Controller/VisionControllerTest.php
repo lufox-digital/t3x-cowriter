@@ -24,6 +24,7 @@ use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
 use Netresearch\T3Cowriter\Service\Vision\ImageFileException;
 use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
+use Netresearch\T3Cowriter\Tests\Support\PngChunks;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -55,6 +56,15 @@ final class VisionControllerTest extends TestCase
      * A PNG of 2 x 1 pixels.
      */
     private const COPY = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg==';
+
+    /**
+     * A PNG of 8 x 8 pixels with an author, "TestCam", and a GPS position, as
+     * texts and as Exif data.
+     */
+    private const WITH_METADATA = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAADnRFWHRBdXRob3IAVGVzdENhbZtjx9QAAAAxelRYdGV4aWY6R1BT'
+        . 'TGF0aXR1ZGUAAHicMzXUN9QxMgARJoZG+oYGBgohqcUlzom5AEeFBju95cxGAAAABlBMVEUAAADIPCh8na8yAAAAAXRSTlMAQObY'
+        . 'ZgAAAGBlWElmTU0AKgAAAAgAAgEPAAIAAAAIAAAAJoglAAQAAAABAAAALgAAAABUZXN0Q2FtAAACAAEAAgAAAAJOAAAAAAIABQAA'
+        . 'AAMAAABIAAAAMwAAAAEAAAAUAAAAAQAAABgAAAABwvls/QAAAA9JREFUeNpjqGf4z8SAgAAUyAGLGkHxYAAAAABJRU5ErkJggg==';
 
     /**
      * A PNG of 1025 x 1 pixels.
@@ -221,6 +231,26 @@ final class VisionControllerTest extends TestCase
     }
 
     /**
+     * GraphicsMagick keeps the texts of a PNG file, and another processor can
+     * hand over a file with all of its metadata.
+     */
+    #[Test]
+    public function onlyThePixelsOfTheCopyAreSent(): void
+    {
+        $copy = base64_decode(self::WITH_METADATA, true);
+        self::assertSame([], array_diff(['eXIf', 'tEXt', 'zTXt'], PngChunks::namesIn($copy)));
+
+        // Data behind the end of the image is no part of it, whatever its name.
+        $behindTheEnd = pack('N', 7) . 'IDATTestCam' . pack('N', 0);
+
+        $sent = (string) base64_decode(substr($this->fileReader(copy: base64_encode($copy . $behindTheEnd))->dataUri(42), 22), true);
+
+        self::assertSame(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'], PngChunks::namesIn($sent));
+        self::assertStringNotContainsString('TestCam', $sent);
+        self::assertSame([8, 8], array_slice((array) getimagesizefromstring($sent), 0, 2));
+    }
+
+    /**
      * TYPO3 creates a new file without the metadata, at once, and the request
      * gets its own setting for the processing back.
      */
@@ -228,7 +258,9 @@ final class VisionControllerTest extends TestCase
     #[DataProvider('outcomesOfTheProcessing')]
     public function theCopyIsMadeAtOnceAndWithoutMetadata(bool $fails): void
     {
-        $context   = new Context();
+        $setting = new FileProcessingAspect();
+        $context = new Context();
+        $context->setAspect('fileProcessing', $setting);
         $requested = [];
         $reader    = $this->fileReader(fails: $fails, context: $context, onProcess: static function (string $task, array $configuration) use ($context, &$requested): void {
             $aspect    = $context->getAspect('fileProcessing');
@@ -246,9 +278,7 @@ final class VisionControllerTest extends TestCase
             ['maxWidth' => 1024, 'maxHeight' => 1024, 'fileExtension' => 'png', 'additionalParameters' => '-strip'],
             false,
         ], $requested);
-        $aspect = $context->getAspect('fileProcessing');
-        self::assertInstanceOf(FileProcessingAspect::class, $aspect);
-        self::assertTrue($aspect->isProcessingDeferred());
+        self::assertSame($setting, $context->getAspect('fileProcessing'));
     }
 
     /**

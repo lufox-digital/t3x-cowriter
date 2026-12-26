@@ -12,6 +12,7 @@ namespace Netresearch\T3Cowriter\Tests\Functional\Vision;
 use Netresearch\T3Cowriter\Controller\VisionController;
 use Netresearch\T3Cowriter\Service\Vision\ImageFileException;
 use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
+use Netresearch\T3Cowriter\Tests\Support\PngChunks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,16 +31,17 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 final class ImageFileReaderTest extends FunctionalTestCase
 {
     /**
-     * A PNG of 8 x 8 pixels with the maker of a camera, "TestCam", and a GPS
-     * position in its Exif data. It needs no scaling, so TYPO3 would hand it
-     * back as it is.
+     * A PNG of 8 x 8 pixels with an author, "TestCam", and a GPS position, as
+     * texts and as Exif data. It needs no scaling, so TYPO3 would hand it back
+     * as it is.
      */
-    private const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAAYGVYSWZNTQAqAAAACAACAQ8AAgAAAAgAAAAmiCUABAAAAAEAAAAu'
-        . 'AAAAAFRlc3RDYW0AAAIAAQACAAAAAk4AAAAAAgAFAAAAAwAAAEgAAAAzAAAAAQAAABQAAAABAAAAGAAAAAHC+Wz9AAAAEElEQVR4'
-        . '2mNsYIAAJgaKGAAmCACQtTEKkQAAAABJRU5ErkJggg==';
+    private const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAADnRFWHRBdXRob3IAVGVzdENhbZtjx9QAAAAxelRYdGV4aWY6R1BT'
+        . 'TGF0aXR1ZGUAAHicMzXUN9QxMgARJoZG+oYGBgohqcUlzom5AEeFBju95cxGAAAABlBMVEUAAADIPCh8na8yAAAAAXRSTlMAQObY'
+        . 'ZgAAAGBlWElmTU0AKgAAAAgAAgEPAAIAAAAIAAAAJoglAAQAAAABAAAALgAAAABUZXN0Q2FtAAACAAEAAgAAAAJOAAAAAAIABQAA'
+        . 'AAMAAABIAAAAMwAAAAEAAAAUAAAAAQAAABgAAAABwvls/QAAAA9JREFUeNpjqGf4z8SAgAAUyAGLGkHxYAAAAABJRU5ErkJggg==';
 
     /**
-     * The same as a JPEG.
+     * A JPEG with the same Exif data.
      */
     private const JPEG_BASE64 = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QBoRXhpZgAATU0AKgAAAAgAAgEPAAIAAAAIAAAAJoglAAQAAAABAAAALgAAAABUZXN0Q2Ft'
         . 'AAACAAEAAgAAAAJOAAAAAAIABQAAAAMAAABIAAAAMwAAAAEAAAAUAAAAAQAAABgAAAAB/9sAQwBQNzxGPDJQRkFGWlVQX3jIgnhu'
@@ -125,9 +127,7 @@ final class ImageFileReaderTest extends FunctionalTestCase
         self::assertStringStartsWith('data:image/png;base64,', $dataUri);
         $copy = (string) base64_decode(substr($dataUri, 22), true);
         self::assertSame($fileUid === self::WIDE_FILE ? [1024, 1] : [8, 8], array_slice((array) getimagesizefromstring($copy), 0, 2));
-        foreach (['TestCam', 'Exif' . "\0", 'eXIf'] as $metadata) {
-            self::assertStringNotContainsString($metadata, $copy);
-        }
+        self::assertSame([], array_diff(PngChunks::namesIn($copy), ['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND']));
     }
 
     /**

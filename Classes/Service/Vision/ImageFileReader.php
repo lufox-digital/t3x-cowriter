@@ -47,6 +47,14 @@ final readonly class ImageFileReader
      */
     private const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
 
+    private const PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
+
+    /**
+     * The chunks of a PNG file that draw the image. The others hold texts, Exif
+     * data or colour profiles.
+     */
+    private const PIXEL_CHUNKS = ['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'];
+
     public function __construct(
         private ResourceFactory $resourceFactory,
         private Context $context,
@@ -58,11 +66,11 @@ final readonly class ImageFileReader
     public function dataUri(int $fileUid): string
     {
         $file  = $this->readableFile($fileUid);
-        $bytes = in_array($file->getMimeType(), self::TYPES, true) ? $this->copy($file) : '';
+        $bytes = in_array($file->getMimeType(), self::TYPES, true) ? $this->pixelsOnly($this->copy($file)) : '';
 
         // The copy is measured, whatever the image processing reported.
         $size = $bytes !== '' ? getimagesizefromstring($bytes) : false;
-        if ($size === false || $size[2] !== IMAGETYPE_PNG || max($size[0], $size[1]) > self::MAX_EDGE) {
+        if ($size === false || max($size[0], $size[1]) > self::MAX_EDGE) {
             throw ImageFileException::notUsable($fileUid);
         }
 
@@ -101,8 +109,8 @@ final readonly class ImageFileReader
                 'maxWidth'      => self::MAX_EDGE,
                 'maxHeight'     => self::MAX_EDGE,
                 'fileExtension' => 'png',
-                // Removes the metadata. Without a parameter TYPO3 hands back a
-                // small PNG file as it is.
+                // Without a parameter TYPO3 hands back a small PNG file as it is.
+                // This one makes the processor drop the profiles, Exif included.
                 'additionalParameters' => '-strip',
             ]);
 
@@ -112,5 +120,34 @@ final readonly class ImageFileReader
         } finally {
             $this->context->setAspect('fileProcessing', $previous);
         }
+    }
+
+    /**
+     * GraphicsMagick keeps texts of a PNG file, for example its author, and an
+     * image processor of another extension can keep all metadata.
+     *
+     * @return string empty when the copy is no PNG
+     */
+    private function pixelsOnly(string $png): string
+    {
+        if (!str_starts_with($png, self::PNG_SIGNATURE)) {
+            return '';
+        }
+
+        $pixels = self::PNG_SIGNATURE;
+        $offset = strlen($pixels);
+        do {
+            // Four bytes with the length of the data, four with the name, the
+            // data, and four with a checksum.
+            $length = 12 + (int) hexdec(bin2hex(substr($png, $offset, 4)));
+            $name   = substr($png, $offset + 4, 4);
+            if (in_array($name, self::PIXEL_CHUNKS, true)) {
+                $pixels .= substr($png, $offset, $length);
+            }
+
+            $offset += $length;
+        } while ($name !== 'IEND' && $offset < strlen($png));
+
+        return $pixels;
     }
 }
