@@ -23,11 +23,14 @@ final readonly class VisionRequest
      *                                                           {@see \Netresearch\T3Cowriter\Service\Vision\AltTextPrompt} then takes the configured one
      * @param array{table: string, uid: int}|null $recordContext the record the editor works on, as the client names it;
      *                                                           only used to look up the record's language on the server
+     * @param int                                 $fileUid       uid of the image's file in TYPO3; 0 for an image without one.
+     *                                                           The server then reads the file and does not use the URL
      */
     public function __construct(
         public string $imageUrl,
         public string $prompt = '',
         public ?array $recordContext = null,
+        public int $fileUid = 0,
     ) {}
 
     /**
@@ -48,7 +51,18 @@ final readonly class VisionRequest
             imageUrl: trim(self::extractString($body, 'imageUrl')),
             prompt: trim(self::extractString($body, 'prompt')),
             recordContext: self::extractRecordContext($body),
+            fileUid: self::extractFileUid($body),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function extractFileUid(array $data): int
+    {
+        $value = $data['fileUid'] ?? 0;
+
+        return max(0, is_int($value) || (is_string($value) && ctype_digit($value)) ? (int) $value : 0);
     }
 
     /**

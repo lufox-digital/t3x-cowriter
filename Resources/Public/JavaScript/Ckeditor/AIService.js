@@ -658,9 +658,11 @@ export class AIService {
      * @param {string} [prompt] - Custom analysis prompt; without one the server uses the configured instruction
      * @param {{table: string, uid: number, field: string}|null} [recordContext=null] - The edited record; the server
      *     looks up its language and asks for the alt text in it
+     * @param {number|null} [fileUid=null] - The uid of the image's file in TYPO3; the server then reads the file
+     *     with the permissions of the user and does not use the URL
      * @returns {Promise<{success: boolean, altText: string, model: string, confidence: number}>}
      */
-    async analyzeImage(imageUrl, prompt, recordContext = null) {
+    async analyzeImage(imageUrl, prompt, recordContext = null, fileUid = null) {
         if (!this._routes.vision) {
             throw new Error('Vision route not configured.');
         }
@@ -671,6 +673,9 @@ export class AIService {
         }
         if (recordContext) {
             body.recordContext = recordContext;
+        }
+        if (fileUid) {
+            body.fileUid = fileUid;
         }
 
         const response = await fetch(this._routes.vision, {

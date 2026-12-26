@@ -89,6 +89,32 @@ final class VisionRequestTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('fileUids')]
+    public function fromRequestBodyTakesAPositiveFileUid(mixed $sent, int $expected): void
+    {
+        self::assertSame($expected, VisionRequest::fromRequestBody(['fileUid' => $sent])->fileUid);
+    }
+
+    /**
+     * @return iterable<string, array{mixed, int}>
+     */
+    public static function fileUids(): iterable
+    {
+        yield 'a number' => [42, 42];
+        yield 'a number as text' => ['42', 42];
+        yield 'missing' => [null, 0];
+        yield 'zero' => [0, 0];
+        yield 'negative' => [-42, 0];
+        yield 'negative as text' => ['-42', 0];
+        yield 'a decimal number' => [4.2, 0];
+        yield 'true' => [true, 0];
+        yield 'a text' => ['42abc', 0];
+        yield 'a number in scientific notation' => ['4e1', 0];
+        yield 'a hexadecimal number' => ['0x2A', 0];
+        yield 'a list' => [[42], 0];
+    }
+
+    #[Test]
     public function fromRequestBodyTrimsWhitespace(): void
     {
         $body    = ['imageUrl' => '  https://example.com/image.jpg  ', 'prompt' => '  test  '];

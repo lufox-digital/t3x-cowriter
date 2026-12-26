@@ -12,10 +12,12 @@ namespace Netresearch\T3Cowriter\Tests\Integration\Controller;
 use Netresearch\NrLlm\Domain\Model\UsageStatistics;
 use Netresearch\NrLlm\Domain\Model\VisionResponse;
 use Netresearch\NrLlm\Service\Feature\VisionServiceInterface;
+use Netresearch\NrLlm\Service\Tool\Vision\ImageDownscalerInterface;
 use Netresearch\T3Cowriter\Controller\VisionController;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
+use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
 use Netresearch\T3Cowriter\Tests\Integration\AbstractIntegrationTestCase;
 use Override;
@@ -26,6 +28,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Resource\ResourceFactory;
 
 /**
  * Integration tests for VisionController.
@@ -68,6 +71,7 @@ final class VisionControllerIntegrationTest extends AbstractIntegrationTestCase
             $this->contextMock,
             new NullLogger(),
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
         );
     }
 

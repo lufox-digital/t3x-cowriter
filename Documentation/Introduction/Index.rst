@@ -86,8 +86,8 @@ an administrator changes a setting:
     *   -   :ref:`Alternative texts <usage-vision>` for images in the text
         -   Rich text editor
         -   With the RTE preset
-        -   A model that reads images; does not work with images of
-            ``rte_ckeditor_image`` (`issue 333 <https://github.com/lufox-digital/t3x-cowriter/issues/333>`__)
+        -   A model that reads images, and an RTE preset with the plugin of
+            ``rte_ckeditor_image``
     *   -   :ref:`Image generation <usage-image-generation>`
         -   Rich text editor, file fields
         -   Off (``image.enable``)

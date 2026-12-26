@@ -51,6 +51,28 @@ const FORMALITIES = new Set(['default', 'formal', 'informal']);
 const VISUAL_EDITOR_HOST = 've-editable-rich-text';
 
 /**
+ * Model elements of the images of netresearch/rte-ckeditor-image: a block
+ * image and one in a line of text. Both name their file in TYPO3.
+ * @type {readonly string[]}
+ */
+const TYPO3_IMAGES = ['typo3image', 'typo3imageInline'];
+
+/**
+ * Model elements of the images of CKEditor's own image plugin.
+ * @type {readonly string[]}
+ */
+const CKEDITOR_IMAGES = ['imageBlock', 'imageInline'];
+
+/**
+ * @param {object|null|undefined} element a model element
+ * @param {readonly string[]} names
+ * @returns {boolean} whether it is an element with one of the names
+ */
+function isOneOf(element, names) {
+    return Boolean(element) && names.some((name) => element.is('element', name));
+}
+
+/**
  * Build a TYPO3 Notification action that opens the LLM module.
  *
  * @param {string} label - Action link text
@@ -486,6 +508,40 @@ export class Cowriter extends Plugin {
         }
     }
 
+    /**
+     * The editor element of TYPO3 13 leaves the page without a call of
+     * destroy(), so the state of its editor stays "ready".
+     *
+     * @returns {boolean}
+     * @private
+     */
+    _isClosed() {
+        const { state, editing } = this.editor;
+
+        return state === 'destroyed' || editing.view.getDomRoot()?.isConnected === false;
+    }
+
+    /**
+     * The image plugin draws an image again when one of the attributes it
+     * lists changes, and the alternative text is none of them. Without this
+     * converter the editing area keeps the old text, also after an undo.
+     */
+    afterInit() {
+        this.editor.conversion.for('editingDowncast').add((dispatcher) => {
+            for (const name of TYPO3_IMAGES) {
+                dispatcher.on(`attribute:alt:${name}`, (event, { item, attributeNewValue }, { consumable, mapper, writer }) => {
+                    if (!consumable.consume(item, event.name)) return;
+                    // The first one: a caption can hold images of its own.
+                    const image = Array.from(writer.createRangeIn(mapper.toViewElement(item)).getItems())
+                        .find((element) => element.is('element', 'img'));
+                    if (image) {
+                        writer.setAttribute('alt', attributeNewValue ?? '', image);
+                    }
+                });
+            }
+        });
+    }
+
     async init() {
         // Initialize the AIService (now uses TYPO3 AJAX backend)
         this._service = new AIService();
@@ -565,13 +621,16 @@ export class Cowriter extends Plugin {
                 try {
                     // Detect selected image in the editor
                     const selectedElement = editor.model.document.selection.getSelectedElement();
-                    let imageUrl = '';
+                    const isTypo3Image = isOneOf(selectedElement, TYPO3_IMAGES);
+                    const isImage = isTypo3Image || isOneOf(selectedElement, CKEDITOR_IMAGES);
+                    // The server reads the file: its address in the text is
+                    // relative, and a provider may not reach it.
+                    const fileUid = isTypo3Image
+                        ? Number.parseInt(selectedElement.getAttribute('fileUid'), 10) || null
+                        : null;
+                    let imageUrl = isImage ? selectedElement.getAttribute('src') || '' : '';
 
-                    if (selectedElement && (selectedElement.is('element', 'imageBlock') || selectedElement.is('element', 'imageInline'))) {
-                        imageUrl = selectedElement.getAttribute('src') || '';
-                    }
-
-                    if (!imageUrl) {
+                    if (!imageUrl && !fileUid) {
                         // Fallback: check editing view for selected image
                         const viewSelection = editor.editing.view.document.selection;
                         const viewElement = viewSelection.getSelectedElement();
@@ -585,7 +644,7 @@ export class Cowriter extends Plugin {
                         }
                     }
 
-                    if (!imageUrl) {
+                    if (!imageUrl && !fileUid) {
                         Notification.warning(
                             t('ckeditor.vision.noImage.title', 'No image selected'),
                             t('ckeditor.vision.noImage.message', 'Click on an image in the editor first.'),
@@ -601,12 +660,24 @@ export class Cowriter extends Plugin {
                     );
 
                     // The record context lets the server write the alt text in the record's language.
-                    const result = await this._service.analyzeImage(imageUrl, undefined, this._getRecordContext());
-                    if (result?.success && result.altText) {
+                    const result = await this._service.analyzeImage(
+                        imageUrl, undefined, this._getRecordContext(), fileUid,
+                    );
+                    if (this._isClosed() || (isImage && selectedElement.root.rootName === '$graveyard')) {
+                        Notification.warning(
+                            t('ckeditor.vision.imageGone.title', 'No alternative text set'),
+                            t('ckeditor.vision.imageGone.message', 'The image was removed or replaced, or the editor was closed, before the answer arrived.'),
+                            5,
+                        );
+                    } else if (result?.success && result.altText) {
                         editor.model.change(writer => {
                             // If the selected element is an image, set its alt attribute
-                            if (selectedElement && (selectedElement.is('element', 'imageBlock') || selectedElement.is('element', 'imageInline'))) {
+                            if (isImage) {
                                 writer.setAttribute('alt', result.altText, selectedElement);
+                                if (isTypo3Image) {
+                                    // Without it the text of the file's metadata applies.
+                                    writer.setAttribute('altOverride', true, selectedElement);
+                                }
                             } else {
                                 writer.insertText(result.altText, editor.model.document.selection.getFirstPosition());
                             }
@@ -618,11 +689,13 @@ export class Cowriter extends Plugin {
                     }
                 } catch (error) {
                     const msg = error?.message || t('ckeditor.unknownError', 'Unknown error');
+                    // 403 and 422: the image file is the reason, not the settings.
+                    const isAboutTheFile = error?.status === 403 || error?.status === 422;
                     Notification.error(
                         t('ckeditor.vision.failed', 'Alt text generation failed'),
                         msg,
                         0,
-                        errorActions(msg, this._service, error?.status ?? null),
+                        isAboutTheFile ? [] : errorActions(msg, this._service, error?.status ?? null),
                     );
                     console.error('[Cowriter Vision]', error);
                 } finally {
@@ -667,7 +740,7 @@ export class Cowriter extends Plugin {
                     const result = await dialog.show();
                     const file = result.image?.file || '';
 
-                    if (editor.state === 'destroyed') {
+                    if (this._isClosed()) {
                         Notification.warning(
                             t('ckeditor.image.stored.title', 'Image stored'),
                             t('ckeditor.image.stored.message', 'Stored as %s. The editor was closed before the image was ready, so it was not inserted.', file),

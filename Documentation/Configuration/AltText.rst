@@ -10,15 +10,16 @@ Alternative texts
 =================
 
 The button :ref:`Cowriter - Generate alt text <usage-vision>` needs the
-:ref:`RTE preset <configuration-rte>`, a default LLM configuration whose model can
-read images, and an editor with CKEditor's own image plugin.
+:ref:`RTE preset <configuration-rte>` with the image plugin of
+``rte_ckeditor_image`` (:ref:`example <configuration-image-generation>`) and a
+default LLM configuration whose model can read images.
 
-..  warning::
-
-    Images of ``rte_ckeditor_image`` are not recognised
-    (`issue 333 <https://github.com/lufox-digital/t3x-cowriter/issues/333>`__).
-    The provider loads the image through its address, so only an absolute address
-    that the provider can reach works.
+The server reads the image file with the editor's file permissions and sends a
+copy of it to the provider, with at most 1024 pixels on the longer side. For a
+larger image, a GIF, or a PNG or WebP file of more than 512 KB, the image
+processing of TYPO3 (GraphicsMagick or ImageMagick) creates the copy. For an
+image of CKEditor's own image plugin, only the address goes to the provider, so
+it must be an absolute address that the provider can reach.
 
 The button :guilabel:`Cowriter - Generate alt text` sends the selected image with an
 instruction to the vision model. The instruction is set in the extension

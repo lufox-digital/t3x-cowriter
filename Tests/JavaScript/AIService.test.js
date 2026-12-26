@@ -1447,6 +1447,20 @@ describe('AIService', () => {
             });
         });
 
+        it.each([[42, { fileUid: 42 }], [null, {}]])('should name the file %j of the image only when it has one', async (fileUid, expected) => {
+            TYPO3Mock.settings.ajaxUrls.tx_cowriter_vision = '/typo3/ajax/tx_cowriter_vision';
+            vi.resetModules();
+            const { AIService: ServiceClass } = await import('../../Resources/Public/JavaScript/Ckeditor/AIService.js');
+            globalThis.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                json: () => Promise.resolve({ success: true, altText: 'Description' }),
+            });
+
+            await new ServiceClass().analyzeImage('/fileadmin/image.jpg', undefined, null, fileUid);
+
+            expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body)).toEqual({ imageUrl: '/fileadmin/image.jpg', ...expected });
+        });
+
         it('should throw on non-ok response', async () => {
             TYPO3Mock.settings.ajaxUrls.tx_cowriter_vision = '/typo3/ajax/tx_cowriter_vision';
             vi.resetModules();

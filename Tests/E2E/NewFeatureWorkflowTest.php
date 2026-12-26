@@ -16,6 +16,7 @@ use Netresearch\NrLlm\Domain\Repository\LlmConfigurationRepository;
 use Netresearch\NrLlm\Domain\Repository\TaskRepository;
 use Netresearch\NrLlm\Service\Feature\TranslationServiceInterface;
 use Netresearch\NrLlm\Service\Feature\VisionServiceInterface;
+use Netresearch\NrLlm\Service\Tool\Vision\ImageDownscalerInterface;
 use Netresearch\T3Cowriter\Controller\TemplateController;
 use Netresearch\T3Cowriter\Controller\TranslationController;
 use Netresearch\T3Cowriter\Controller\VisionController;
@@ -25,6 +26,7 @@ use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Translation\TranslationPolishConfiguration;
 use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
+use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
 use Netresearch\T3Cowriter\Tests\Support\TaskStubTrait;
@@ -40,6 +42,7 @@ use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Http\Uri;
+use TYPO3\CMS\Core\Resource\ResourceFactory;
 
 /**
  * E2E tests for Vision, Translation, and Template controller workflows.
@@ -84,6 +87,7 @@ final class NewFeatureWorkflowTest extends AbstractE2ETestCase
             $context,
             $this->logger,
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
         );
 
         return [
@@ -250,6 +254,7 @@ final class NewFeatureWorkflowTest extends AbstractE2ETestCase
             $stack['context'],
             $this->logger,
             new AltTextPrompt($this->createStub(ExtensionConfiguration::class), $this->createStub(RecordLanguageResolverInterface::class)),
+            new ImageFileReader($this->createStub(ResourceFactory::class), $this->createStub(ImageDownscalerInterface::class)),
         );
 
         // Act

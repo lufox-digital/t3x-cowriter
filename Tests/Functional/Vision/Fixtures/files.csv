@@ -1,0 +1,13 @@
+"be_users"
+,"uid","pid","username","admin","usergroup","options","workspace_id"
+,9,0,"admin",1,"",3,0
+"sys_file"
+,"uid","pid","storage","type","identifier","identifier_hash","folder_hash","extension","mime_type","name","sha1","size","missing"
+,1,0,1,2,"/user_upload/photo.png","","","png","image/png","photo.png","",70,0
+,2,0,1,2,"/internal/draft.png","","","png","image/png","draft.png","",70,0
+,3,0,1,1,"/user_upload/notes.txt","","","txt","text/plain","notes.txt","",11,0
+,4,0,1,2,"/user_upload/never.png","","","png","image/png","never.png","",70,0
+,5,0,1,2,"/user_upload/gone.png","","","png","image/png","gone.png","",70,1
+,6,0,1,2,"/user_upload/fake.png","","","png","image/png","fake.png","",9,0
+,7,0,0,2,"/typo3temp/outside.png","","","png","image/png","outside.png","",70,0
+,8,0,99,2,"/user_upload/photo.png","","","png","image/png","photo.png","",70,0

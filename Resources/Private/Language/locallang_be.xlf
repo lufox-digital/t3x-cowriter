@@ -221,6 +221,12 @@
             <trans-unit id="error.vision" resname="error.vision">
                 <source>Image analysis failed. Please try again.</source>
             </trans-unit>
+            <trans-unit id="error.vision.fileNotReadable" resname="error.vision.fileNotReadable">
+                <source>The image file cannot be read. It is missing, or you have no permission to read it.</source>
+            </trans-unit>
+            <trans-unit id="error.vision.fileNotUsable" resname="error.vision.fileNotUsable">
+                <source>This image cannot be sent to the model. It must be a PNG, JPEG, WebP or GIF file, and the image processing of TYPO3 must work.</source>
+            </trans-unit>
             <trans-unit id="error.translation.notConfigured" resname="error.translation.notConfigured">
                 <source>Translation is not configured yet.</source>
             </trans-unit>
@@ -424,6 +430,12 @@
             </trans-unit>
             <trans-unit id="ckeditor.vision.done" resname="ckeditor.vision.done">
                 <source>Alt text generated</source>
+            </trans-unit>
+            <trans-unit id="ckeditor.vision.imageGone.title" resname="ckeditor.vision.imageGone.title">
+                <source>No alternative text set</source>
+            </trans-unit>
+            <trans-unit id="ckeditor.vision.imageGone.message" resname="ckeditor.vision.imageGone.message">
+                <source>The image was removed or replaced, or the editor was closed, before the answer arrived.</source>
             </trans-unit>
             <trans-unit id="ckeditor.vision.failed" resname="ckeditor.vision.failed">
                 <source>Alt text generation failed</source>

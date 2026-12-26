@@ -19,6 +19,8 @@ use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
+use Netresearch\T3Cowriter\Service\Vision\ImageFileException;
+use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -40,6 +42,7 @@ final readonly class VisionController
         private Context $context,
         private LoggerInterface $logger,
         private AltTextPrompt $altTextPrompt,
+        private ImageFileReader $imageFileReader,
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
     ) {}
@@ -73,7 +76,7 @@ final readonly class VisionController
             );
         }
 
-        if ($visionRequest->imageUrl === '') {
+        if ($visionRequest->imageUrl === '' && $visionRequest->fileUid === 0) {
             return $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => 'Missing or empty imageUrl parameter.'],
                 $rateLimitResult,
@@ -92,7 +95,7 @@ final readonly class VisionController
                 ->withCallerSource(CallerSource::EXTENSION, 'altText');
 
             $response = $this->visionService->analyzeImageFull(
-                $visionRequest->imageUrl,
+                $visionRequest->fileUid > 0 ? $this->imageFileReader->dataUri($visionRequest->fileUid) : $visionRequest->imageUrl,
                 $this->altTextPrompt->forRequest($visionRequest),
                 $options,
             );
@@ -108,6 +111,12 @@ final readonly class VisionController
                     'totalTokens'      => $response->usage->totalTokens,
                 ],
             ], $rateLimitResult);
+        } catch (ImageFileException $e) {
+            return $this->jsonResponseWithRateLimitHeaders(
+                ['success' => false, 'error' => $this->labels->get($e->label)],
+                $rateLimitResult,
+                $e->status,
+            );
         } catch (Throwable $e) {
             $refusal = BudgetRefusal::find($e);
             if ($refusal instanceof BudgetCheckResult) {

@@ -755,7 +755,7 @@ describe('Cowriter Plugin', () => {
                     insertObject: vi.fn(),
                     markers: { has: vi.fn(() => true) },
                 },
-                editing: { view: { focus: vi.fn() } },
+                editing: { view: { focus: vi.fn(), getDomRoot: vi.fn().mockReturnValue(null) } },
                 state: 'ready',
                 config: { get: vi.fn().mockReturnValue(undefined) },
                 ui: {
@@ -868,12 +868,16 @@ describe('Cowriter Plugin', () => {
             expect(button.isEnabled).toBe(true);
         });
 
-        it('inserts nothing into an editor that is gone, and names the stored file', async () => {
+        it.each([
+            ['is destroyed', () => { mockEditor.state = 'destroyed'; }],
+            // The editor element of TYPO3 13 does not call destroy().
+            ['left the page', () => { mockEditor.editing.view.getDomRoot = () => document.createElement('div'); }],
+        ])('inserts nothing into an editor that %s, and names the stored file', async (_name, close) => {
             let finish;
             dialogShow.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
             const button = componentCallbacks['cowriterImage']();
             const running = button.fire('execute');
-            mockEditor.state = 'destroyed';
+            close();
             finish(generated);
             await running;
 
@@ -1029,6 +1033,7 @@ describe('Cowriter Plugin', () => {
 
         it('should call analyzeImage and set alt attribute on selected image', async () => {
             const selectedImage = {
+                root: { rootName: 'main' },
                 is: vi.fn((_, name) => name === 'imageBlock'),
                 getAttribute: vi.fn().mockReturnValue('https://example.com/img.jpg'),
             };
@@ -1037,7 +1042,7 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/img.jpg', undefined, null);
+            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/img.jpg', undefined, null, null);
             expect(mockEditor.model.change).toHaveBeenCalled();
             expect(mockEditor._writer.setAttribute).toHaveBeenCalledWith('alt', 'A cat', selectedImage);
         });
@@ -1059,6 +1064,7 @@ describe('Cowriter Plugin', () => {
                 'https://example.com/img.jpg',
                 undefined,
                 { table: 'tt_content', uid: 42, field: 'bodytext' },
+                null,
             );
         });
 
@@ -1097,6 +1103,25 @@ describe('Cowriter Plugin', () => {
             consoleSpy.mockRestore();
         });
 
+        it.each([[403, 0], [422, 0], [500, 1]])('should offer the LLM settings for an error only when they can be the reason (%i)', async (status, actions) => {
+            const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+            const { default: Notification } = await import('@typo3/backend/notification.js');
+            Notification.error.mockClear();
+            plugin._service.getModuleUrl = () => '/typo3/module/llm';
+            mockAnalyzeImage.mockRejectedValue(Object.assign(new Error('It failed.'), { status }));
+            mockEditor.model.document.selection.getSelectedElement = vi.fn().mockReturnValue({
+                is: vi.fn((_, name) => name === 'typo3image'),
+                getAttribute: vi.fn((name) => ({ src: '/fileadmin/img.jpg', fileUid: '42' })[name]),
+            });
+
+            await componentCallbacks['cowriterVision']().fire('execute');
+
+            expect(mockAnalyzeImage).toHaveBeenCalledWith('/fileadmin/img.jpg', undefined, null, 42);
+            expect(Notification.error).toHaveBeenCalledWith('Alt text generation failed', 'It failed.', 0, expect.any(Array));
+            expect(Notification.error.mock.calls[0][3]).toHaveLength(actions);
+            consoleSpy.mockRestore();
+        });
+
         it('should detect image from editing view fallback (img element)', async () => {
             // No image in model selection
             mockEditor.model.document.selection.getSelectedElement = vi.fn().mockReturnValue(null);
@@ -1121,7 +1146,7 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/fallback.jpg', undefined, null);
+            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/fallback.jpg', undefined, null, null);
         });
 
         it('should detect image from editing view fallback (child img element)', async () => {
@@ -1150,7 +1175,7 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/child.jpg', undefined, null);
+            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/child.jpg', undefined, null, null);
         });
 
         it('should use insertText when selected element is not an image', async () => {
@@ -1186,7 +1211,7 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/img.jpg', undefined, null);
+            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/img.jpg', undefined, null, null);
             // Since selectedElement.is('element', 'imageBlock') returns false, insertText is used
             expect(mockEditor._writer.insertText).toHaveBeenCalledWith('A cat', mockPosition);
         });

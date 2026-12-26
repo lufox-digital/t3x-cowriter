@@ -1,0 +1,2 @@
+- "Generate alt text" works with images of rte_ckeditor_image. It answered "No image selected", or wrote the text into the content. The server reads the image file with the editor's file permissions and sends a copy with at most 1024 pixels on the longer side to the model ([#333](https://github.com/lufox-digital/t3x-cowriter/issues/333)).
+- On TYPO3 13, "Generate image" says that an image was stored but not inserted when the editor was closed in the meantime. It reported success ([#333](https://github.com/lufox-digital/t3x-cowriter/issues/333)).

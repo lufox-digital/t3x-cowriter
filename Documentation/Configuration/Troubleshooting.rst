@@ -70,8 +70,16 @@ response header indicates when the limit resets.
 "No image selected" for an alternative text
 ===========================================
 
-The button does not recognise images of ``rte_ckeditor_image``
-(`issue 333 <https://github.com/lufox-digital/t3x-cowriter/issues/333>`__).
+Click the image so that it has a frame, then click the button. A text cursor beside
+the image or in its caption is not enough.
+
+"This image cannot be sent to the model"
+========================================
+
+The file is no PNG, JPEG, WebP or GIF file, or the image processing of TYPO3 cannot
+create a smaller copy. Test it with the card :guilabel:`Image Processing` of the
+module :guilabel:`System` > :guilabel:`Environment` (TYPO3 14) or
+:guilabel:`Admin Tools` > :guilabel:`Environment` (TYPO3 13).
 
 "Invalid task execution request"
 ================================
