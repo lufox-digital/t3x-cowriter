@@ -475,7 +475,8 @@ final class ExecuteTaskRequestTest extends TestCase
     }
 
     #[Test]
-    public function isValidRejectsATableNameThatIsNoIdentifier(): void
+    #[DataProvider('textsThatAreNoTableName')]
+    public function isValidRejectsATableNameThatIsNoIdentifier(string $table): void
     {
         $dto = new ExecuteTaskRequest(
             1,
@@ -485,9 +486,21 @@ final class ExecuteTaskRequestTest extends TestCase
             null,
             '',
             'selection',
-            ['table' => 'tt_content WHERE 1=1', 'uid' => 7, 'field' => 'bodytext'],
+            ['table' => $table, 'uid' => 7, 'field' => 'bodytext'],
         );
         self::assertFalse($dto->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function textsThatAreNoTableName(): iterable
+    {
+        yield 'a condition' => ['tt_content WHERE 1=1'];
+        yield 'a quote' => ["tt_content'"];
+        yield 'a line break at the end' => ["tt_content\n"];
+        yield 'an option' => ['--tt_content'];
+        yield 'nothing' => [''];
     }
 
     #[Test]

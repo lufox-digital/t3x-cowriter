@@ -89,6 +89,11 @@ final readonly class ExecuteTaskRequest
     private const RECORD_SCOPE_TABLES = ['tt_content', 'pages'];
 
     /**
+     * A table or field name.
+     */
+    private const IDENTIFIER_PATTERN = '/^[a-z][a-z0-9_]*$/iD';
+
+    /**
      * The length step runs from much shorter (-2) to much longer (2); 0 asks
      * for no change.
      */
@@ -212,7 +217,7 @@ final readonly class ExecuteTaskRequest
         }
 
         if ($this->recordContext !== null) {
-            if (preg_match('/^[a-z][a-z0-9_]*$/i', $this->recordContext['table'] ?? '') !== 1) {
+            if (preg_match(self::IDENTIFIER_PATTERN, $this->recordContext['table'] ?? '') !== 1) {
                 return false;
             }
 
@@ -221,7 +226,7 @@ final readonly class ExecuteTaskRequest
             }
 
             $rcField = $this->recordContext['field'] ?? '';
-            if ($rcField === '' || preg_match('/^[a-z][a-z0-9_]*$/i', $rcField) !== 1) {
+            if ($rcField === '' || preg_match(self::IDENTIFIER_PATTERN, $rcField) !== 1) {
                 return false;
             }
         }
@@ -286,7 +291,7 @@ final readonly class ExecuteTaskRequest
         $uid   = is_numeric($rc['uid'] ?? null) ? (int) $rc['uid'] : 0;
         $field = is_string($rc['field'] ?? null) ? $rc['field'] : '';
 
-        if ($table === '' || $uid <= 0 || $field === '' || preg_match('/^[a-z][a-z0-9_]*$/i', $field) !== 1) {
+        if ($table === '' || $uid <= 0 || $field === '' || preg_match(self::IDENTIFIER_PATTERN, $field) !== 1) {
             return null;
         }
 
