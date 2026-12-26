@@ -53,7 +53,6 @@ PHP suites run in Docker containers via `../Build/Scripts/runTests.sh` — Docke
 | 6 | completeActionReturnsErrorWhenNoPromptProvided | Validation |
 | 7 | completeActionReturnsErrorWhenNoConfigurationAvailable | No default config |
 | 8 | completeActionReturns404WhenConfigurationIdentifierNotFound | Named config missing |
-| 9 | completeActionAppliesModelOverride | #cw:model parsing |
 | 10 | completeActionEscapesHtmlInResponse | XSS prevention |
 | 11 | completeActionHandlesProviderException | Provider errors |
 | 12 | completeActionUsesConfigurationFromIdentifier | Named config |
@@ -71,7 +70,6 @@ PHP suites run in Docker containers via `../Build/Scripts/runTests.sh` — Docke
 | # | Test Name | Purpose |
 |---|-----------|---------|
 | 11 | fromRequestExtractsPromptCorrectly | Request parsing |
-| 12 | fromRequestParsesModelOverridePrefix | #cw:model extraction |
 | 13 | isValidReturnsFalseForEmptyPrompt | Validation |
 | 14 | isValidReturnsTrueForValidPrompt | Validation |
 

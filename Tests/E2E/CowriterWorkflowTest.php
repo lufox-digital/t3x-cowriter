@@ -449,38 +449,6 @@ final class CowriterWorkflowTest extends AbstractE2ETestCase
     }
 
     // =========================================================================
-    // Model Override E2E Tests
-    // =========================================================================
-
-    #[Test]
-    public function completeWorkflowWithModelOverride(): void
-    {
-        // Arrange
-        $llmResponse = $this->createOpenAiResponse(
-            content: 'Response from overridden model',
-            model: 'claude-sonnet-4-20250514',
-            provider: 'anthropic',
-        );
-
-        $stack = $this->createCompleteStack([$llmResponse]);
-
-        $config = $this->createLlmConfiguration();
-        $stack['configRepo']->method('findDefault')->willReturn($config);
-
-        // Act: Use model override prefix
-        $request = $this->createJsonRequest([
-            'prompt' => '#cw:claude-sonnet-4-20250514 Make this better',
-        ]);
-        $result = $stack['controller']->completeAction($request);
-
-        // Assert
-        $data = json_decode((string) $result->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertIsArray($data);
-        self::assertTrue($data['success']);
-        self::assertSame('Response from overridden model', $data['content']);
-    }
-
-    // =========================================================================
     // Input Validation E2E Tests
     // =========================================================================
 
@@ -973,27 +941,6 @@ final class CowriterWorkflowTest extends AbstractE2ETestCase
         self::assertTrue($result->hasHeader('X-RateLimit-Reset'));
         self::assertSame('20', $result->getHeaderLine('X-RateLimit-Limit'));
         self::assertSame('19', $result->getHeaderLine('X-RateLimit-Remaining'));
-    }
-
-    #[Test]
-    public function streamWorkflowWithModelOverridePrefix(): void
-    {
-        $stack  = $this->createStreamingStack(['Response']);
-        $config = $this->createLlmConfiguration();
-        $stack['configRepo']->method('findDefault')->willReturn($config);
-
-        // Send prompt with model override prefix (prefix is stripped from prompt,
-        // but model in done event comes from configuration, not the prefix)
-        $request = $this->createJsonRequest(['prompt' => '#cw:custom-model Test prompt']);
-        $result  = $stack['controller']->streamAction($request);
-
-        self::assertSame(200, $result->getStatusCode());
-        $events = $this->parseSseEvents((string) $result->getBody());
-
-        // Done event model comes from configuration (not the prefix)
-        $doneEvent = end($events);
-        self::assertTrue($doneEvent['done']);
-        self::assertSame('gpt-4o', $doneEvent['model']);
     }
 
     // =========================================================================

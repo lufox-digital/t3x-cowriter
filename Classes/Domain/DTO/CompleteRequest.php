@@ -14,24 +14,12 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * Request DTO for completion AJAX endpoint.
  *
- * Parses and validates incoming requests, including support for
- * model override prefixes (e.g., #cw:gpt-4o).
+ * Parses and validates incoming requests.
  *
  * @internal
  */
 final readonly class CompleteRequest
 {
-    /**
-     * Pattern to match model override prefix: #cw:model-name followed by space.
-     */
-    private const MODEL_OVERRIDE_PATTERN = '/^#cw:(\S+)\s+/';
-
-    /**
-     * Allowed characters in model names (alphanumeric, hyphens, underscores, dots, colons, slashes).
-     * Examples: gpt-4o, claude-3-opus-20240229, mistral/mixtral-8x7b, openai:gpt-4.
-     */
-    private const MODEL_NAME_PATTERN = '/^[a-zA-Z0-9][-a-zA-Z0-9_.:\/]{0,255}$/';
-
     /**
      * Maximum allowed prompt length in characters.
      * Prevents denial-of-wallet attacks and excessive token consumption.
@@ -42,7 +30,6 @@ final readonly class CompleteRequest
     public function __construct(
         public string $prompt,
         public ?string $configuration,
-        public ?string $modelOverride,
     ) {}
 
     /**
@@ -71,26 +58,9 @@ final readonly class CompleteRequest
         /** @var array<string, mixed> $data */
         $data = is_array($body) ? $body : [];
 
-        $rawPrompt     = self::extractString($data, 'prompt');
-        $modelOverride = null;
-        $prompt        = $rawPrompt;
-
-        // Parse model override prefix (#cw:model-name) with validation
-        if (preg_match(self::MODEL_OVERRIDE_PATTERN, $rawPrompt, $matches) === 1) {
-            $candidateModel = $matches[1];
-            // Only accept model override if it matches the allowed pattern
-            if (preg_match(self::MODEL_NAME_PATTERN, $candidateModel) === 1) {
-                $modelOverride = $candidateModel;
-                $prompt        = trim(substr($rawPrompt, strlen($matches[0])));
-            }
-
-            // If invalid model name, keep the original prompt unchanged (ignore the prefix)
-        }
-
         return new self(
-            prompt: $prompt,
+            prompt: self::extractString($data, 'prompt'),
             configuration: self::extractNullableString($data, 'configuration'),
-            modelOverride: $modelOverride,
         );
     }
 
@@ -99,9 +69,7 @@ final readonly class CompleteRequest
      */
     public function isValid(): bool
     {
-        $trimmed = trim($this->prompt);
-
-        return $trimmed !== '' && mb_strlen($trimmed, 'UTF-8') <= self::MAX_PROMPT_LENGTH;
+        return trim($this->prompt) !== '' && mb_strlen($this->prompt, 'UTF-8') <= self::MAX_PROMPT_LENGTH;
     }
 
     /**

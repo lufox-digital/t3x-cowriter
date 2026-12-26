@@ -1,0 +1,1 @@
+- The Cowriter no longer cuts the prefix `#cw:<model>` from a prompt for `/cowriter/complete` and `/cowriter/stream`. It never selected a model; the field `configuration` does. The prefix is now part of the prompt and counts towards its limit of 32,768 characters ([#336](https://github.com/lufox-digital/t3x-cowriter/issues/336)).
