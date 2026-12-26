@@ -10,6 +10,23 @@ Releases before the switch keep their original format below.
 
 ## [Unreleased]
 
+## [3.28.13] - 2026-12-26
+
+### Changed
+
+- The description names the whole range of functions: writing, revising and translating content, suggestions for page titles, URLs, SEO and social media texts, and the functions an administrator can switch on. It named only the part in CKEditor.
+- The manual has one page per function, a table of all functions with their state after the installation, and new screenshots from TYPO3 14.3. The README is a short overview that links to the manual.
+- The documentation link in `composer.json` leads to docs.typo3.org, and the keywords name the functions.
+
+### Fixed
+
+- The manual explains how to create the content tasks that the writing dialog needs. It said that an installation contains default tasks, which is not the case.
+- The installation steps work in Composer mode (`extension:setup`) and name the step that sets the default LLM configuration.
+- The manual names the known limits of alternative texts, of the writing dialog and of reference pages. The section about the model prefix `#cw:`, which has no effect, is removed.
+- The API reference describes the headers, fields and status codes that the routes return.
+- The backend module describes the suggestions for text fields, names the tasks menu correctly, and says that a custom instruction in the dialog uses the configuration of the site.
+- The extension configuration shows the whole description of each setting. TYPO3 cut five of them at the first semicolon. The texts about the revision of DeepL translations, the image model, and tabs or accordion are corrected.
+
 ## [3.28.12] - 2026-12-09
 
 ### Changed
