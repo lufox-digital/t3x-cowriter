@@ -1,1 +1,0 @@
-- The limit of 32,768 characters for a prompt of `/cowriter/complete` and `/cowriter/stream` counts the spaces around the text too ([#343](https://github.com/lufox-digital/t3x-cowriter/pull/343)).

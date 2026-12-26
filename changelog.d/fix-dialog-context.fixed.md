@@ -1,4 +1,0 @@
-- The writing dialog works in rich text fields of every table, for example news records and accordion items. It refused each saved record outside `tt_content` and `pages` ([#334](https://github.com/lufox-digital/t3x-cowriter/issues/334)).
-- The scope "Full content" of the writing dialog sends the whole field while text is selected. It sent only the selection ([#338](https://github.com/lufox-digital/t3x-cowriter/issues/338)).
-- The model receives the reference pages also with the scopes "Selection" and "Full content". They had no effect there ([#335](https://github.com/lufox-digital/t3x-cowriter/issues/335)).
-- The writing dialog opens without a content task and offers the own instruction and the saved prompts. The tasks menu says how an administrator creates tasks, and an empty instruction is not sent ([#337](https://github.com/lufox-digital/t3x-cowriter/issues/337)).
