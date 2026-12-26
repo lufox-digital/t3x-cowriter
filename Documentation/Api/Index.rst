@@ -127,7 +127,7 @@ Execute a predefined task with context assembly.
 a ``recordContext`` of the table ``tt_content`` or ``pages``, and they read only
 content elements. With the other scopes, ``recordContext`` is optional and accepts
 every table; the site of the record selects the LLM configuration.
-Reference pages are read only with the last four scopes.
+Reference pages are read with every scope and need no ``recordContext``.
 
 Optional fields are ``audience`` and ``tone`` (uid of a prompt snippet), ``length``
 (-2 to 2), ``variants`` (1 to 3), ``useTools`` (boolean) and

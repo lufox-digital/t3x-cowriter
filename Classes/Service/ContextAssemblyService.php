@@ -177,19 +177,30 @@ final readonly class ContextAssemblyService implements ContextAssemblyServiceInt
         $records = $this->fetchRecords($table, $uid, $scope);
         $text    = $this->formatRecords($records, $scope, $this->currentUid($table, $uid));
 
-        // Append reference page content
+        $references = $this->assembleReferencePages($referencePages);
+
+        return $references === '' ? $text : $text . "\n\n" . $references;
+    }
+
+    /**
+     * The content of the reference pages alone, for a scope that reads no
+     * record; empty when none of the pages has content the user may read.
+     *
+     * @param list<array{pid: int, relation: string}> $referencePages
+     */
+    public function assembleReferencePages(array $referencePages): string
+    {
+        $parts = [];
         foreach ($referencePages as $refPage) {
             $refRecords = $this->fetchContentForPage($refPage['pid']);
             if ($refRecords !== []) {
                 $relation = $refPage['relation'] !== '' ? ' — Relation: ' . $refPage['relation'] : '';
-                $text .= "\n\n=== Reference page (pid={$refPage['pid']}){$relation} ===\n";
-                foreach ($refRecords as $record) {
-                    $text .= $this->formatSingleRecord($record);
-                }
+                $parts[]  = "=== Reference page (pid={$refPage['pid']}){$relation} ===\n"
+                    . implode('', array_map($this->formatSingleRecord(...), $refRecords));
             }
         }
 
-        return $text;
+        return implode("\n\n", $parts);
     }
 
     /**

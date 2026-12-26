@@ -783,25 +783,35 @@ final readonly class AjaxController
     }
 
     /**
-     * The surrounding content of the record for the extended scopes; empty
-     * for the selection and the editor text.
+     * Whether the scope adds the surrounding content of the edited record;
+     * the selection and the editor text do not.
+     */
+    private function readsSurroundingContent(ExecuteTaskRequest $dto): bool
+    {
+        return !in_array($dto->contextScope, ['', 'selection', 'text'], true);
+    }
+
+    /**
+     * What the model gets for reference: the surrounding content of the
+     * record for the extended scopes, and the reference pages the editor
+     * added for every scope.
      *
      * @throws TaskCallRefusedException when the content cannot be assembled
      */
     private function surroundingContext(ExecuteTaskRequest $dto): string
     {
-        if (in_array($dto->contextScope, ['', 'selection', 'text'], true) || $dto->recordContext === null) {
-            return '';
-        }
-
         try {
-            return $this->contextAssemblyService->assembleContext(
-                $dto->recordContext['table'],
-                $dto->recordContext['uid'],
-                $dto->recordContext['field'],
-                $dto->contextScope,
-                $dto->referencePages,
-            );
+            if ($dto->recordContext !== null && $this->readsSurroundingContent($dto)) {
+                return $this->contextAssemblyService->assembleContext(
+                    $dto->recordContext['table'],
+                    $dto->recordContext['uid'],
+                    $dto->recordContext['field'],
+                    $dto->contextScope,
+                    $dto->referencePages,
+                );
+            }
+
+            return $dto->referencePages === [] ? '' : $this->contextAssemblyService->assembleReferencePages($dto->referencePages);
         } catch (Throwable $e) {
             $this->logger->error('Context assembly error', [
                 'exception' => $e->getMessage(),
@@ -855,7 +865,9 @@ final readonly class AjaxController
             $messages[] = [
                 'role'    => 'system',
                 'content' => "<reference_context>\n"
-                    . 'Surrounding content from the same page for reference. '
+                    . ($this->readsSurroundingContent($dto)
+                        ? 'Surrounding content from the same page for reference. '
+                        : 'Content of other pages the editor chose for reference. ')
                     . 'Use this to understand the broader context, avoid duplicating information, '
                     . 'and match the existing tone, style, and formatting patterns '
                     . '(heading levels, list styles). '

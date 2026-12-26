@@ -33,4 +33,12 @@ interface ContextAssemblyServiceInterface
         string $scope,
         array $referencePages = [],
     ): string;
+
+    /**
+     * The content of the reference pages alone, for a scope that reads no
+     * record; empty when none of the pages has content the user may read.
+     *
+     * @param list<array{pid: int, relation: string}> $referencePages
+     */
+    public function assembleReferencePages(array $referencePages): string;
 }

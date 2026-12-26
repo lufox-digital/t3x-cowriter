@@ -118,11 +118,8 @@ What you can set
 **Reference pages** (optional)
     Add up to 10 pages whose content the AI receives as reference material.
     Search by title or UID, and enter how the page relates to your text, for
-    example "style guide". Reference pages are used only with the scopes
-    :guilabel:`Content element`, :guilabel:`Page content`,
-    :guilabel:`Parent page` and :guilabel:`Grandparent page`. With
-    :guilabel:`Selection` and :guilabel:`Full content` they are ignored
-    (`issue 335 <https://github.com/lufox-digital/t3x-cowriter/issues/335>`__).
+    example "style guide". They work with every context scope. The AI receives
+    header, subheader and text of up to 50 visible elements of each page.
 
 **Instruction**
     The instruction the AI follows. Change it or add rules for this request,
