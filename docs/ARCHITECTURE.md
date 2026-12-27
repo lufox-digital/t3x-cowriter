@@ -107,6 +107,7 @@ Controllers rate-limit first (`RateLimitedControllerTrait`), parse the request i
 
 ## Key Decisions
 
+- **The name stays AI Cowriter** (decided on 2026-12-26): users know it from TER and, as "Cowriter", from the labels in the backend, and the description names functions beyond writing. The key `t3_cowriter` and the package `netresearch/t3-cowriter` stay too, because TER and Packagist cannot rename them.
 - **No frontend LLM access**: all provider credentials and calls live in nr-llm behind backend authentication (`Classes/AGENTS.md`, root `AGENTS.md` Security section).
 - **Rate-limit cache via CacheManager, not DI**: extension caches are not available as DI services during container compilation; see the comment in `ext_localconf.php`.
 - **Raw LLM output contract**: server returns unescaped content, frontend owns sanitization — documented in `Classes/AGENTS.md`.
