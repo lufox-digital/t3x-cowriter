@@ -1,0 +1,1 @@
+- The description of the extension says that it requires Composer. TER and the Extension Manager show this text. The README and the manual already say it.
