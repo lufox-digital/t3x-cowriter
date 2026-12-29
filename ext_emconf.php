@@ -7,7 +7,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title'          => 'AI Cowriter',
-    'description'    => 'Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts. Image generation, tabs or accordions and audience variants can be switched on.',
+    'description'    => 'Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts. Image generation, tabs or accordions and audience variants can be switched on. Requires Composer.',
     'category'       => 'be',
     'author'         => 'Team der Lufox Digital GmbH',
     'author_email'   => '',

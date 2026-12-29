@@ -1,6 +1,6 @@
 {
     "name": "netresearch/t3-cowriter",
-    "description": "AI Cowriter - Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts. Image generation, tabs or accordions and audience variants can be switched on.",
+    "description": "AI Cowriter - Helps editors write, revise and translate content with AI, and suggests page titles, URLs, SEO and social media texts. Image generation, tabs or accordions and audience variants can be switched on. Requires Composer.",
     "type": "typo3-cms-extension",
     "license": [
         "GPL-3.0-or-later"
