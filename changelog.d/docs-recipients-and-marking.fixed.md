@@ -1,0 +1,2 @@
+- The security document names the two functions that do not use the provider of the selected configuration: a translation can go to a specialized translator such as DeepL, and images come from OpenAI only.
+- The manual says how an editor marks a text or an image of AI Cowriter: with the field *Written by AI* of nr-llm.

@@ -47,7 +47,7 @@ Module :guilabel:`AI` > :guilabel:`Cowriter`
     and the switch for inline suggestions. The last two appear only when an
     administrator switched them on.
 
-Three rules hold for every function:
+Four rules hold for every function:
 
 *   **You decide what is saved.** Most functions change only the form. Save the
     record to keep the result. A new element that tabs or accordion or an
@@ -59,6 +59,12 @@ Three rules hold for every function:
 *   **Requests cost money.** Each request to a language model counts against your
     AI budget when an administrator set one. You can send 20 requests per
     minute; inline suggestions have a limit of their own.
+*   **You mark generated content yourself.** AI Cowriter sets no mark on a text or
+    an image it made. Where your site marks such content, switch on
+    :guilabel:`Written by AI` on the :guilabel:`Access` tab of the page or the
+    content element. The field comes from nr-llm. Other records, for example news,
+    do not have it. What visitors see is up to the template of the site, see
+    :ref:`nrllm:administration-ai-written-records`.
 
 ..  toctree::
     :titlesonly:
