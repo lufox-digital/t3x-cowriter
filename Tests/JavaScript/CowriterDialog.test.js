@@ -7,6 +7,8 @@
  * Tests for CowriterDialog module.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 
 // Setup TYPO3 global before importing module
 let TYPO3Mock;
@@ -1844,6 +1846,50 @@ describe('CowriterDialog', () => {
 
             document.querySelector('[data-role="remove-reference"]').click();
             expect(document.querySelectorAll('[data-role="reference-row"]').length).toBe(1);
+
+            document.querySelector('[name="cancel"]').click();
+            await showPromise.catch(() => {});
+        });
+
+        it('stops at the number of reference pages the server accepts and says why', async () => {
+            const limit = Number(readFileSync(
+                resolve(__dirname, '../../Classes/Domain/DTO/ExecuteTaskRequest.php'),
+                'utf8',
+            ).match(/const MAX_REFERENCE_PAGES = (\d+);/)[1]);
+            const dialog = new CowriterDialog(mockService);
+            const showPromise = dialog.show('text', 'full', '', null);
+            await vi.waitFor(() => {
+                expect(document.querySelector('[data-role="add-reference"]')).not.toBeNull();
+            });
+            const addButton = document.querySelector('[data-role="add-reference"]');
+            const reason = () => document.getElementById(addButton.getAttribute('aria-describedby'));
+            const rows = () => document.querySelectorAll('[data-role="reference-row"]').length;
+
+            for (let i = 1; i < limit; i++) {
+                addButton.click();
+            }
+            expect(rows()).toBe(limit - 1);
+            expect(addButton.hasAttribute('aria-disabled')).toBe(false);
+
+            // The last page: the button is disabled, but it keeps the focus.
+            addButton.focus();
+            addButton.click();
+            expect(rows()).toBe(limit);
+            expect(addButton.getAttribute('aria-disabled')).toBe('true');
+            expect(document.activeElement).toBe(addButton);
+            expect(reason().getAttribute('role')).toBe('status');
+            expect(reason().textContent).toBe(`You can add up to ${limit} reference pages. Remove one to add another.`);
+
+            addButton.click();
+            expect(rows()).toBe(limit);
+
+            document.querySelector('[data-role="remove-reference"]').click();
+            expect(rows()).toBe(limit - 1);
+            expect(addButton.hasAttribute('aria-disabled')).toBe(false);
+            expect(reason().textContent).toBe('');
+
+            addButton.click();
+            expect(rows()).toBe(limit);
 
             document.querySelector('[name="cancel"]').click();
             await showPromise.catch(() => {});

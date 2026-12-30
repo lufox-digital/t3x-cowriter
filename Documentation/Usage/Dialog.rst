@@ -121,6 +121,8 @@ What you can set
     Search by title or UID, and enter how the page relates to your text, for
     example "style guide". They work with every context scope. The AI receives
     header, subheader and text of up to 50 visible elements of each page.
+    With ten pages in the list, :guilabel:`Add reference page` is disabled
+    until you remove one.
 
 **Instruction**
     The instruction the AI follows. Change it or add rules for this request,

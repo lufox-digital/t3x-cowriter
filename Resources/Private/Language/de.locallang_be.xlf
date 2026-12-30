@@ -913,6 +913,10 @@
                 <source>Add reference page</source>
                 <target>Referenzseite hinzufügen</target>
             </trans-unit>
+            <trans-unit id="ckeditor.dialog.referenceLimit" resname="ckeditor.dialog.referenceLimit">
+                <source>You can add up to %d reference pages. Remove one to add another.</source>
+                <target>Sie können bis zu %d Referenzseiten hinzufügen. Entfernen Sie eine, um eine andere hinzuzufügen.</target>
+            </trans-unit>
             <trans-unit id="ckeditor.dialog.relationPreset.referenceMaterial" resname="ckeditor.dialog.relationPreset.referenceMaterial">
                 <source>reference material</source>
                 <target>Referenzmaterial</target>
