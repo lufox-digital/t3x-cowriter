@@ -192,12 +192,15 @@ export class Cowriter extends Plugin {
      *
      * TYPO3 FormEngine names textareas as: data[table][uid][field]
      * e.g. data[tt_content][123][bodytext]
+     * A record that is not saved yet has "NEW…" for the uid. It has no context,
+     * and no other record of the form stands in for it.
      *
      * @returns {{table: string, uid: number, field: string}|null}
      * @private
      */
     _getRecordContext() {
         const pattern = /^data\[(\w+)]\[(\d+)]\[(\w+)]$/;
+        const newRecordPattern = /^data\[\w+]\[NEW[^\]]*]/;
         const urlPattern = /^edit\[(\w+)]\[(\d+)]$/;
 
         // Strategy 1: CKEditor 5 sourceElement (textarea itself or a wrapper containing one)
@@ -205,6 +208,7 @@ export class Cowriter extends Plugin {
         if (el) {
             const textarea = el.tagName === 'TEXTAREA' ? el : el.querySelector('textarea[name^="data["]');
             if (textarea?.name) {
+                if (newRecordPattern.test(textarea.name)) return null;
                 const match = textarea.name.match(pattern);
                 if (match) return { table: match[1], uid: parseInt(match[2], 10), field: match[3] };
             }
@@ -228,6 +232,7 @@ export class Cowriter extends Plugin {
             while (parent && parent !== document.body) {
                 const ta = parent.querySelector('textarea[name^="data["]');
                 if (ta?.name) {
+                    if (newRecordPattern.test(ta.name)) return null;
                     const match = ta.name.match(pattern);
                     if (match) return { table: match[1], uid: parseInt(match[2], 10), field: match[3] };
                 }
