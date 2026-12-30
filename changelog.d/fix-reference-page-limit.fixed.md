@@ -1,0 +1,1 @@
+- "Add reference page" is disabled while ten pages are in the list, and a text says why. The dialog accepted more pages than the server, which then refused the request ([#344](https://github.com/lufox-digital/t3x-cowriter/issues/344)).

@@ -686,6 +686,9 @@
             <trans-unit id="ckeditor.dialog.addReference" resname="ckeditor.dialog.addReference">
                 <source>Add reference page</source>
             </trans-unit>
+            <trans-unit id="ckeditor.dialog.referenceLimit" resname="ckeditor.dialog.referenceLimit">
+                <source>You can add up to %d reference pages. Remove one to add another.</source>
+            </trans-unit>
             <trans-unit id="ckeditor.dialog.relationPreset.referenceMaterial" resname="ckeditor.dialog.relationPreset.referenceMaterial">
                 <source>reference material</source>
             </trans-unit>

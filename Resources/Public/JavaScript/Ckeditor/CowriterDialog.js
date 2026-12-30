@@ -64,6 +64,11 @@ const SCOPE_IDS = ['selection', 'text', 'element', 'page', 'ancestors_1', 'ances
  */
 const SCOPE_LABELS = ['Selection', 'Full content', 'Content element', 'Page content', 'Parent page', 'Grandparent page'];
 
+/**
+ * Most reference pages the server accepts (ExecuteTaskRequest::MAX_REFERENCE_PAGES).
+ */
+const MAX_REFERENCE_PAGES = 10;
+
 let formIdCounter = 0;
 /** Id of the style element, so that a document gets it only once */
 const STYLE_ELEMENT_ID = 'cowriter-dialog-styles';
@@ -1368,13 +1373,34 @@ export class CowriterDialog {
         addRefBtn.dataset.role = 'add-reference';
         // The icon is added by _showModal() with the modal's document.
         addRefBtn.append(' ' + t('ckeditor.dialog.addReference', 'Add reference page'));
+        const refLimit = document.createElement('div');
+        refLimit.className = 'form-text';
+        refLimit.id = `${idPrefix}-reference-limit`;
+        refLimit.setAttribute('role', 'status');
+        refLimit.setAttribute('aria-live', 'polite');
+        addRefBtn.setAttribute('aria-describedby', refLimit.id);
+        // aria-disabled, as in _beginPending(): the button keeps the focus.
+        const updateRefLimit = () => {
+            const isFull = refContainer.childElementCount >= MAX_REFERENCE_PAGES;
+            addRefBtn.classList.toggle('disabled', isFull);
+            if (isFull) {
+                addRefBtn.setAttribute('aria-disabled', 'true');
+            } else {
+                addRefBtn.removeAttribute('aria-disabled');
+            }
+            refLimit.textContent = isFull
+                ? t('ckeditor.dialog.referenceLimit', 'You can add up to %d reference pages. Remove one to add another.', MAX_REFERENCE_PAGES)
+                : '';
+        };
         addRefBtn.addEventListener('click', () => {
+            if (refContainer.childElementCount >= MAX_REFERENCE_PAGES) return;
             // By the time of a click, the list shows in the modal's document.
             refContainer.appendChild(
-                this._createReferenceRow(referenceAbortControllers, refContainer.ownerDocument),
+                this._createReferenceRow(referenceAbortControllers, refContainer.ownerDocument, updateRefLimit),
             );
+            updateRefLimit();
         });
-        refGroup.appendChild(addRefBtn);
+        refGroup.append(addRefBtn, refLimit);
 
         container.appendChild(refGroup);
 
@@ -1628,10 +1654,11 @@ export class CowriterDialog {
      * Create a reference page row with page ID, relation, and remove button.
      * @param {Set<AbortController>} referenceAbortControllers
      * @param {Document} [doc=document] - The document the row is shown in (the modal's)
+     * @param {() => void} [onRemove] - Runs after the removal of the row
      * @returns {HTMLElement}
      * @private
      */
-    _createReferenceRow(referenceAbortControllers, doc = document) {
+    _createReferenceRow(referenceAbortControllers, doc = document, onRemove = () => {}) {
         const row = document.createElement('div');
         // Top-aligned: "No pages found" below the search field makes the
         // wrapper taller, and centring would move the other controls.
@@ -1822,6 +1849,7 @@ export class CowriterDialog {
             const next = row.nextElementSibling?.querySelector('[data-role="ref-search"]')
                 ?? row.parentElement?.parentElement?.querySelector('[data-role="add-reference"]');
             row.remove();
+            onRemove();
             next?.focus();
         });
         row.appendChild(removeBtn);

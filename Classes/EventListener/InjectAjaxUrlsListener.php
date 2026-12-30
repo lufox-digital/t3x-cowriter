@@ -151,6 +151,7 @@ final readonly class InjectAjaxUrlsListener
         'ckeditor.dialog.scope.ancestors_2',
         'ckeditor.dialog.referencePages',
         'ckeditor.dialog.addReference',
+        'ckeditor.dialog.referenceLimit',
         'ckeditor.dialog.relationPreset.referenceMaterial',
         'ckeditor.dialog.relationPreset.parentTopic',
         'ckeditor.dialog.relationPreset.styleGuide',
