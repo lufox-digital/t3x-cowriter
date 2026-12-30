@@ -26,9 +26,10 @@ final class PromptParts
 
     /**
      * The opening bracket of one of the tags, open or closing, any case, any
-     * spacing.
+     * spacing. The quantifiers are possessive, so a long run of white space is
+     * read once.
      */
-    private const TAG_START = '/<(?=\s*\/?\s*(?:' . self::EDITOR_CONTENT . '|' . self::REFERENCE_CONTEXT . ')\b)/iu';
+    private const TAG_START = '/<(?=\s*+\/?\s*+(?:' . self::EDITOR_CONTENT . '|' . self::REFERENCE_CONTEXT . ')\b)/iu';
 
     public function editorContent(string $content): string
     {

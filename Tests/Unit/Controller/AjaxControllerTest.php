@@ -32,6 +32,7 @@ use Netresearch\T3Cowriter\Service\ContextAssemblyServiceInterface;
 use Netresearch\T3Cowriter\Service\DiagnosticService;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticResult;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\RecordFinder;
+use Netresearch\T3Cowriter\Service\PromptParts;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\RecordSite;
@@ -67,6 +68,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 
 #[CoversClass(AjaxController::class)]
+#[CoversClass(PromptParts::class)]
 #[AllowMockObjectsWithoutExpectations]
 final class AjaxControllerTest extends TestCase
 {
