@@ -558,6 +558,68 @@ describe('Cowriter Plugin', () => {
             });
         });
 
+        describe('for a new record', () => {
+            /**
+             * A form as FormEngine renders it: each rich-text field is a text
+             * area in an element of its own, and CKEditor puts its editing
+             * area behind the text area.
+             *
+             * @param {...string} names names of the text areas
+             */
+            function form(...names) {
+                const container = document.createElement('div');
+                document.body.appendChild(container);
+
+                return {
+                    container,
+                    editors: names.map((name) => {
+                        const element = document.createElement('typo3-rte-ckeditor-ckeditor5');
+                        const textarea = document.createElement('textarea');
+                        textarea.name = name;
+                        const editable = document.createElement('div');
+                        element.append(textarea, editable);
+                        container.appendChild(element);
+
+                        return { sourceElement: textarea, editing: { view: { getDomRoot: () => editable } } };
+                    }),
+                };
+            }
+
+            it.each([
+                ['a field', 'data[tx_bootstrappackage_accordion_item][NEW694d2a1c7f3e5812345678][bodytext]'],
+                ['a FlexForm field', 'data[tt_content][NEW694d2a1c7f3e5812345678][pi_flexform][data][sDEF][lDEF][text][vDEF]'],
+            ])('names no record, not even another one in the form (%s)', (_name, newField) => {
+                const { container, editors } = form(
+                    'data[tt_content][3][bodytext]',
+                    'data[tx_bootstrappackage_accordion_item][7][bodytext]',
+                    newField,
+                );
+                const plugin = new Cowriter();
+
+                try {
+                    plugin.editor = editors[2];
+                    expect(plugin._getRecordContext()).toBeNull();
+
+                    // The text area alone is enough, before the editing area exists.
+                    plugin.editor = { sourceElement: editors[2].sourceElement };
+                    expect(plugin._getRecordContext()).toBeNull();
+
+                    // Without the source element the nearest text area decides.
+                    plugin.editor = { sourceElement: null, editing: editors[2].editing };
+                    expect(plugin._getRecordContext()).toBeNull();
+
+                    plugin.editor = editors[1];
+                    expect(plugin._getRecordContext()).toEqual({
+                        table: 'tx_bootstrappackage_accordion_item',
+                        uid: 7,
+                        field: 'bodytext',
+                    });
+                } finally {
+                    container.remove();
+                }
+            });
+        });
+
         it('should not take the page id of a new-record URL for a record uid', () => {
             const plugin = new Cowriter();
 
