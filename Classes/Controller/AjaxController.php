@@ -44,6 +44,7 @@ use Netresearch\T3Cowriter\Service\EventStream\ServerSentEventEmitter;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\LlmErrorKind;
 use Netresearch\T3Cowriter\Service\OverviewLink;
+use Netresearch\T3Cowriter\Service\PromptParts;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\RecordSite;
@@ -154,6 +155,7 @@ final readonly class AjaxController
         // Optional for the same reason; without it an error carries no link
         // to the overview module.
         private ?ModuleProvider $moduleProvider = null,
+        private PromptParts $promptParts = new PromptParts(),
     ) {}
 
     /**
@@ -856,7 +858,7 @@ final readonly class AjaxController
         if (trim($dto->context) !== '') {
             $messages[] = [
                 'role'    => 'system',
-                'content' => "<editor_content>\n" . $dto->context . "\n</editor_content>",
+                'content' => $this->promptParts->editorContent($dto->context),
             ];
         }
 
@@ -864,16 +866,16 @@ final readonly class AjaxController
         if ($surroundingContext !== '') {
             $messages[] = [
                 'role'    => 'system',
-                'content' => "<reference_context>\n"
-                    . ($this->readsSurroundingContent($dto)
+                'content' => $this->promptParts->referenceContext(
+                    ($this->readsSurroundingContent($dto)
                         ? 'Surrounding content from the same page for reference. '
                         : 'Content of other pages the editor chose for reference. ')
                     . 'Use this to understand the broader context, avoid duplicating information, '
                     . 'and match the existing tone, style, and formatting patterns '
                     . '(heading levels, list styles). '
-                    . "Do NOT include this content in your output.\n"
-                    . $surroundingContext . "\n"
-                    . '</reference_context>',
+                    . 'Do NOT include this content in your output.',
+                    $surroundingContext,
+                ),
             ];
         }
 
