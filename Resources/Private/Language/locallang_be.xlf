@@ -437,6 +437,9 @@
             <trans-unit id="ckeditor.vision.imageGone.message" resname="ckeditor.vision.imageGone.message">
                 <source>The image was removed or replaced, or the editor was closed, before the answer arrived.</source>
             </trans-unit>
+            <trans-unit id="ckeditor.vision.unsupportedImage.message" resname="ckeditor.vision.unsupportedImage.message">
+                <source>The Cowriter can set the text only for images inserted with the image plugin of the editor. The content was not changed.</source>
+            </trans-unit>
             <trans-unit id="ckeditor.vision.failed" resname="ckeditor.vision.failed">
                 <source>Alt text generation failed</source>
             </trans-unit>

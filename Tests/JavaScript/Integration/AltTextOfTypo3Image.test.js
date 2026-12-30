@@ -113,12 +113,13 @@ describe.skipIf(!available)('alternative text of an image of rte-ckeditor-image'
                 modules.Typo3Image,
             ],
             toolbar: ['cowriterVision'],
+            htmlSupport: { allow: [{ name: 'img', attributes: true }] },
             typo3image: { routeUrl: '/typo3/rte/image?token=test' },
         });
         editors.push(editor);
         editor.setData(data);
         const image = Array.from(editor.model.createRangeIn(editor.model.document.getRoot()).getItems())
-            .find((item) => /^typo3image(Inline)?$/.test(item.name ?? ''));
+            .find((item) => /^(typo3image(Inline)?|htmlImg)$/.test(item.name ?? ''));
         expect(image).toBeDefined();
         editor.model.change((writer) => writer.setSelection(image, 'on'));
 
@@ -242,6 +243,25 @@ describe.skipIf(!available)('alternative text of an image of rte-ckeditor-image'
 
         const shown = Array.from(editor.editing.view.getDomRoot().querySelectorAll('img'));
         expect(shown.map((img) => img.alt)).toEqual([answer.altText, 'Logo']);
+    });
+
+    it('says so and changes nothing for an image that General HTML Support keeps', async () => {
+        const { editor, image } = await editorWithSelectedImage('<p>Before <img src="https://example.com/photo.jpg" alt=""> after</p>');
+        expect(image.name).toBe('htmlImg');
+        const before = editor.getData();
+        expect(before).toContain('src="https://example.com/photo.jpg"');
+
+        clickTheButton(editor);
+        await vi.waitFor(() => expect(Notification.warning.mock.calls.length + requests.length).toBeGreaterThan(0));
+
+        expect(requests).toEqual([]);
+        expect(Notification.warning).toHaveBeenCalledWith(
+            'No alternative text set',
+            'The Cowriter can set the text only for images inserted with the image plugin of the editor. The content was not changed.',
+            8,
+        );
+        expect(Notification.warning).toHaveBeenCalledTimes(1);
+        expect(editor.getData()).toBe(before);
     });
 
     it('changes nothing when the server refuses the file', async () => {

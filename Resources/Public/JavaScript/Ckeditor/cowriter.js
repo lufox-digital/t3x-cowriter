@@ -658,6 +658,17 @@ export class Cowriter extends Plugin {
                         return;
                     }
 
+                    // For example an external image that General HTML Support
+                    // keeps: ask no model for a text that cannot be set.
+                    if (!isImage) {
+                        Notification.warning(
+                            t('ckeditor.vision.imageGone.title', 'No alternative text set'),
+                            t('ckeditor.vision.unsupportedImage.message', 'The Cowriter can set the text only for images inserted with the image plugin of the editor. The content was not changed.'),
+                            8,
+                        );
+                        return;
+                    }
+
                     Notification.info(
                         t('ckeditor.vision.analyzing.title', 'Analyzing image...'),
                         t('ckeditor.vision.analyzing.message', 'Generating alt text'),
@@ -668,7 +679,7 @@ export class Cowriter extends Plugin {
                     const result = await this._service.analyzeImage(
                         imageUrl, undefined, this._getRecordContext(), fileUid,
                     );
-                    if (this._isClosed() || (isImage && selectedElement.root.rootName === '$graveyard')) {
+                    if (this._isClosed() || selectedElement.root.rootName === '$graveyard') {
                         Notification.warning(
                             t('ckeditor.vision.imageGone.title', 'No alternative text set'),
                             t('ckeditor.vision.imageGone.message', 'The image was removed or replaced, or the editor was closed, before the answer arrived.'),
@@ -676,15 +687,10 @@ export class Cowriter extends Plugin {
                         );
                     } else if (result?.success && result.altText) {
                         editor.model.change(writer => {
-                            // If the selected element is an image, set its alt attribute
-                            if (isImage) {
-                                writer.setAttribute('alt', result.altText, selectedElement);
-                                if (isTypo3Image) {
-                                    // Without it the text of the file's metadata applies.
-                                    writer.setAttribute('altOverride', true, selectedElement);
-                                }
-                            } else {
-                                writer.insertText(result.altText, editor.model.document.selection.getFirstPosition());
+                            writer.setAttribute('alt', result.altText, selectedElement);
+                            if (isTypo3Image) {
+                                // Without it the text of the file's metadata applies.
+                                writer.setAttribute('altOverride', true, selectedElement);
                             }
                         });
                         Notification.success(t('ckeditor.vision.done', 'Alt text generated'), result.altText.substring(0, 80), 3);

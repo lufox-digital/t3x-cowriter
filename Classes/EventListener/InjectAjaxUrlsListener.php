@@ -68,6 +68,7 @@ final readonly class InjectAjaxUrlsListener
         'ckeditor.vision.done',
         'ckeditor.vision.imageGone.title',
         'ckeditor.vision.imageGone.message',
+        'ckeditor.vision.unsupportedImage.message',
         'ckeditor.vision.failed',
         'ckeditor.translate.noText.title',
         'ckeditor.translate.noText.message',
