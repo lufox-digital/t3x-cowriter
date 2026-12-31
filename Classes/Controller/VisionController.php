@@ -16,6 +16,7 @@ use Netresearch\T3Cowriter\Domain\DTO\VisionRequest;
 use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
@@ -45,6 +46,7 @@ final readonly class VisionController
         private ImageFileReader $imageFileReader,
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function analyzeAction(ServerRequestInterface $request): ResponseInterface
@@ -128,7 +130,7 @@ final readonly class VisionController
                 'imageUrl'  => substr($visionRequest->imageUrl, 0, 100),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.vision')],
                 $rateLimitResult,
                 500,

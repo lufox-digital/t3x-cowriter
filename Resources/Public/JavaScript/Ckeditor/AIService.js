@@ -52,6 +52,8 @@ import { t } from '@netresearch/t3_cowriter/Labels';
  * Error with optional status URL for configuration issues and the HTTP status
  * of the failed response. budgetExceeded marks a call the editor's AI budget
  * refused: the message names the limit and is a notice, not a failure.
+ * creditExhausted marks a call the provider refuses until an administrator
+ * acts: waiting does not help.
  */
 class AIServiceError extends Error {
     /** @type {string|null} */
@@ -69,20 +71,22 @@ class AIServiceError extends Error {
      */
     guardrailStop = false;
 
+    /** @type {boolean} */
+    creditExhausted = false;
+
     /**
      * @param {string} message
-     * @param {string|null} [statusUrl]
      * @param {number|null} [status]
-     * @param {boolean} [budgetExceeded]
-     * @param {boolean} [guardrailStop]
+     * @param {object|null} [answer] - The body or event of the server; its status page link and flags are taken over
      */
-    constructor(message, statusUrl = null, status = null, budgetExceeded = false, guardrailStop = false) {
+    constructor(message, status = null, answer = null) {
         super(message);
         this.name = 'AIServiceError';
-        this.statusUrl = statusUrl;
         this.status = status;
-        this.budgetExceeded = budgetExceeded;
-        this.guardrailStop = guardrailStop;
+        this.statusUrl = answer?.statusUrl || null;
+        this.budgetExceeded = answer?.budgetExceeded === true;
+        this.guardrailStop = answer?.guardrailStop === true;
+        this.creditExhausted = answer?.creditExhausted === true;
     }
 }
 
@@ -204,13 +208,7 @@ export class AIService {
      */
     async _throwResponseError(response) {
         const body = await response.json().catch(() => ({ error: t('ckeditor.unknownError', 'Unknown error') }));
-        throw new AIServiceError(
-            body.error || `HTTP ${response.status}`,
-            body.statusUrl || null,
-            response.status,
-            body.budgetExceeded === true,
-            body.guardrailStop === true,
-        );
+        throw new AIServiceError(body.error || `HTTP ${response.status}`, response.status, body);
     }
 
     /**
@@ -292,27 +290,19 @@ export class AIService {
         if (!response.ok) {
             // Try JSON first, then SSE format (backend may return text/event-stream errors)
             const text = await response.text().catch(() => '');
-            let errorMessage = `HTTP ${response.status}`;
-            let statusUrl = null;
-            let budgetExceeded = false;
+            let answer = null;
             try {
-                const json = JSON.parse(text);
-                errorMessage = json.error || errorMessage;
-                statusUrl = json.statusUrl || null;
-                budgetExceeded = json.budgetExceeded === true;
+                answer = JSON.parse(text);
             } catch {
                 // Try SSE format: "data: {"error": "..."}\n\n"
                 const match = text.match(/^data:\s*(.+)/m);
                 if (match) {
                     try {
-                        const sseData = JSON.parse(match[1]);
-                        errorMessage = sseData.error || errorMessage;
-                        statusUrl = sseData.statusUrl || null;
-                        budgetExceeded = sseData.budgetExceeded === true;
+                        answer = JSON.parse(match[1]);
                     } catch { /* use HTTP status fallback */ }
                 }
             }
-            throw new AIServiceError(errorMessage, statusUrl, response.status, budgetExceeded);
+            throw new AIServiceError(answer?.error || `HTTP ${response.status}`, response.status, answer);
         }
 
         return this._readEventStream(response, onChunk);
@@ -351,9 +341,7 @@ export class AIService {
             }
             if (data.error) {
                 // AIServiceError keeps the status page link a configuration error carries.
-                throw new AIServiceError(
-                    data.error, data.statusUrl || null, response.status, data.budgetExceeded === true,
-                );
+                throw new AIServiceError(data.error, response.status, data);
             }
             if (data.done) {
                 lastData = data;
@@ -643,7 +631,6 @@ export class AIService {
             // The stream closed without its final event: what arrived is not the answer.
             throw new AIServiceError(
                 t('ckeditor.dialog.streamIncomplete', 'The answer stopped before it was complete. Try again.'),
-                null,
                 response.status,
             );
         }
@@ -741,7 +728,6 @@ export class AIService {
                 'The image request timed out or failed on the way. The image may already be in your upload folder: '
                 + 'look there before you generate it again.',
             ),
-            null,
             status,
         );
 
@@ -765,7 +751,7 @@ export class AIService {
             if (typeof body.error !== 'string' || body.error === '') {
                 throw interrupted(response.status);
             }
-            throw new AIServiceError(body.error, body.statusUrl || null, response.status, body.budgetExceeded === true);
+            throw new AIServiceError(body.error, response.status, body);
         }
 
         // A success without the stored file is no answer of this route either;

@@ -1325,6 +1325,64 @@ describe('AIService', () => {
         });
     });
 
+    // Every way a refusal reaches the client: the flags of the answer must
+    // arrive at the caller, whichever route and format carried them.
+    describe('flags of a refused call', () => {
+        const routes = {
+            tx_cowriter_stream: '/typo3/ajax/stream',
+            tx_cowriter_task_execute: '/typo3/ajax/task',
+            tx_cowriter_task_stream: '/typo3/ajax/task-stream',
+            tx_cowriter_image_generate: '/typo3/ajax/image',
+        };
+        const jsonAnswer = (answer) => ({
+            ok: false,
+            status: 429,
+            json: () => Promise.resolve(answer),
+            text: () => Promise.resolve(JSON.stringify(answer)),
+        });
+        const eventAnswer = (answer) => ({
+            ok: false,
+            status: 429,
+            text: () => Promise.resolve(`data: ${JSON.stringify(answer)}\n\n`),
+        });
+        const openStream = (answer) => ({
+            ok: true,
+            status: 200,
+            body: new ReadableStream({
+                start(controller) {
+                    controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(answer)}\n\n`));
+                    controller.close();
+                },
+            }),
+        });
+        const task = { taskUid: 1, context: 'text', contextType: 'selection', instruction: 'Improve' };
+        const paths = [
+            ['the completion', jsonAnswer, (service) => service.complete('Hi')],
+            ['the completion stream, refused with JSON', jsonAnswer, (service) => service.completeStream('Hi', {}, () => {})],
+            ['the completion stream, refused with an event', eventAnswer, (service) => service.completeStream('Hi', {}, () => {})],
+            ['a task', jsonAnswer, (service) => service.executeTask(1, 'text', 'selection')],
+            ['a task stream before it starts', jsonAnswer, (service) => service.executeTaskStream(task, () => {})],
+            ['a task stream that is open', openStream, (service) => service.executeTaskStream(task, () => {})],
+            ['an image', jsonAnswer, (service) => service.generateImage('A lighthouse')],
+        ];
+        const flags = ['budgetExceeded', 'guardrailStop', 'creditExhausted'];
+
+        it.each(paths.flatMap(([name, respond, call]) => flags.map((flag) => [flag, name, respond, call])))(
+            'should keep %s of %s', async (flag, name, respond, call) => {
+                Object.assign(globalThis.TYPO3.settings.ajaxUrls, routes);
+                vi.resetModules();
+                const module = await import('../../Resources/Public/JavaScript/Ckeditor/AIService.js');
+                globalThis.fetch = vi.fn().mockResolvedValue(respond({ success: false, error: 'Refused.', [flag]: true }));
+
+                const error = await call(new module.AIService()).catch((e) => e);
+
+                expect(error.message).toBe('Refused.');
+                expect(Object.fromEntries(flags.map((name) => [name, error[name]])))
+                    .toEqual({ budgetExceeded: false, guardrailStop: false, creditExhausted: false, [flag]: true });
+            },
+        );
+    });
+
     describe('executeTask extended params', () => {
         it('should include contextScope and recordContext in request body', async () => {
             globalThis.TYPO3.settings.ajaxUrls.tx_cowriter_task_execute = '/typo3/ajax/tx_cowriter_task_execute';

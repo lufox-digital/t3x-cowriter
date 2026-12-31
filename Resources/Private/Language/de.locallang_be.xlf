@@ -237,6 +237,10 @@
                 <source>The LLM provider rate limit was exceeded. Please wait a moment and try again.</source>
                 <target>Das Anfragelimit des LLM-Anbieters wurde überschritten. Bitte warten Sie einen Moment und versuchen Sie es erneut.</target>
             </trans-unit>
+            <trans-unit id="error.creditExhausted" resname="error.creditExhausted">
+                <source>The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.</source>
+                <target>Das Guthaben für den KI-Dienst ist aufgebraucht, oder ein Ausgabenlimit ist erreicht. Bitte wenden Sie sich an die Administration.</target>
+            </trans-unit>
             <trans-unit id="error.provider" resname="error.provider">
                 <source>LLM provider error occurred. Please try again later.</source>
                 <target>Beim LLM-Anbieter ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.</target>

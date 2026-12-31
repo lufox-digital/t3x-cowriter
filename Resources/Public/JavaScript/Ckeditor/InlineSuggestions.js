@@ -221,10 +221,10 @@ export class SuggestionScheduler {
                 if (error?.name === 'AbortError' || controller.signal.aborted) {
                     return;
                 }
-                if (error?.status === 403 || error?.budgetExceeded === true) {
-                    // Switched off, no configuration the editor may use, or
-                    // the editor's budget used up: none of it ends while the
-                    // page is open.
+                if (error?.status === 403 || error?.budgetExceeded === true || error?.creditExhausted === true) {
+                    // Switched off, no configuration the editor may use, the
+                    // editor's budget or the credit of the provider used up:
+                    // none of it ends while the page is open.
                     this._stopped = true;
                 } else if (error?.status === 429) {
                     const seconds = Number(error?.retryAfter);

@@ -61,6 +61,18 @@ If you see "The LLM provider rejected the API key":
 2.  Verify the API key is correct and has not been revoked
 3.  Some providers require specific permissions or billing setup
 
+The credit for the AI service is used up
+========================================
+
+"The credit for the AI service is used up, or a spending limit is reached": the
+AI provider refuses the requests of its account. Waiting does not help. Add
+credit or raise the spending limit in the account at the provider; the module
+:guilabel:`AI` > :guilabel:`Setup` > :guilabel:`Providers` shows which provider is
+used. This is not the AI budget of an editor, which TYPO3 counts itself.
+
+The message needs a release of the LLM extension that reports used-up credit. With
+an older one the editor sees a general error message.
+
 Rate limit exceeded
 ===================
 

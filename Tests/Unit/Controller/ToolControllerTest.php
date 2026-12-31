@@ -23,9 +23,11 @@ use Netresearch\NrLlm\Service\Tool\ToolExecutionContext;
 use Netresearch\NrLlm\Service\Tool\ToolLoopServiceInterface;
 use Netresearch\T3Cowriter\Controller\ToolController;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,6 +39,7 @@ use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Context\Context;
 
 #[CoversClass(ToolController::class)]
+#[CoversClass(CreditRefusal::class)]
 final class ToolControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;
@@ -274,6 +277,22 @@ final class ToolControllerTest extends TestCase
         self::assertSame(404, $response->getStatusCode());
         $data = json_decode((string) $response->getBody(), true);
         self::assertFalse($data['success']);
+    }
+
+    #[Test]
+    public function aLoopWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->allowRateLimit();
+        $this->toolLoopServiceStub->method('runLoop')->willThrowException(new UsedUpCreditFailure());
+
+        $response = $this->subject->executeAction($this->createJsonRequest(['prompt' => 'Query']));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], json_decode((string) $response->getBody(), true));
     }
 
     #[Test]

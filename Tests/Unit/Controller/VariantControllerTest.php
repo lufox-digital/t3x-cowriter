@@ -24,6 +24,7 @@ use Netresearch\T3Cowriter\Domain\DTO\VariantCreateRequest;
 use Netresearch\T3Cowriter\Domain\DTO\VariantProposeRequest;
 use Netresearch\T3Cowriter\Domain\DTO\VariantRequestValue;
 use Netresearch\T3Cowriter\Domain\DTO\VariantShowRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Style\StyleInstructionBuilder;
@@ -40,6 +41,7 @@ use Netresearch\T3Cowriter\Service\Variant\VariantShowToken;
 use Netresearch\T3Cowriter\Service\Variant\VariantWriter;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
 use Netresearch\T3Cowriter\Tests\Support\RecordingLogger;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -69,6 +71,7 @@ use TYPO3\CMS\Core\Http\Uri;
 #[CoversClass(VariantProposalService::class)]
 #[CoversClass(VariantProposal::class)]
 #[CoversClass(VariantElement::class)]
+#[CoversClass(CreditRefusal::class)]
 final class VariantControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;
@@ -422,6 +425,21 @@ final class VariantControllerTest extends TestCase
 
         self::assertSame(502, $response->getStatusCode());
         self::assertSame('The language model gave no usable variant. Try again.', $this->json($response)['error']);
+    }
+
+    #[Test]
+    public function aModelCallWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->completion->throwable = new UsedUpCreditFailure();
+
+        $response = $this->subject()->proposeAction($this->request(['uid' => 10, 'audience' => self::AUDIENCE]));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->json($response));
     }
 
     #[Test]

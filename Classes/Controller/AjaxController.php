@@ -36,6 +36,7 @@ use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
 use Netresearch\T3Cowriter\Service\ContextAssemblyServiceInterface;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\DiagnosticService;
 use Netresearch\T3Cowriter\Service\DialogTasks;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticCheck;
@@ -156,6 +157,7 @@ final readonly class AjaxController
         // to the overview module.
         private ?ModuleProvider $moduleProvider = null,
         private PromptParts $promptParts = new PromptParts(),
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     /**
@@ -227,7 +229,7 @@ final readonly class AjaxController
         } catch (ProviderException $e) {
             $this->logger->error('Chat provider error', ['exception' => $e->getMessage()]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
                 500,
@@ -243,7 +245,7 @@ final readonly class AjaxController
                 'trace'     => $e->getTraceAsString(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
                 $rateLimitResult,
                 500,
@@ -325,7 +327,7 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
                 500,
@@ -341,7 +343,7 @@ final readonly class AjaxController
                 'trace'     => $e->getTraceAsString(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
                 $rateLimitResult,
                 500,
@@ -430,7 +432,7 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
-            return $this->sseErrorResponse($this->labels->get('error.provider'), 500);
+            return $this->sseFailureResponse($e, $this->labels->get('error.provider'));
         } catch (Throwable $e) {
             $refusal = BudgetRefusal::find($e);
             if ($refusal instanceof BudgetCheckResult) {
@@ -442,7 +444,7 @@ final readonly class AjaxController
                 'trace'     => $e->getTraceAsString(),
             ]);
 
-            return $this->sseErrorResponse(LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.unexpected'), 500);
+            return $this->sseFailureResponse($e, LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.unexpected'));
         }
     }
 
@@ -639,7 +641,7 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
                 500,
@@ -656,7 +658,7 @@ final readonly class AjaxController
                 'trace'     => $e->getTraceAsString(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
                 $rateLimitResult,
                 500,
@@ -991,7 +993,9 @@ final readonly class AjaxController
             ]);
             // The same payload a JSON answer carries: the guidance and, for a
             // configuration error, the status page link.
-            $this->eventStream->send($this->buildErrorResponse($this->labels->get('error.provider'), $e));
+            $this->eventStream->send(
+                $this->creditRefusal->payloadFor($e) ?? $this->buildErrorResponse($this->labels->get('error.provider'), $e),
+            );
         } catch (Throwable $e) {
             $refusal = BudgetRefusal::find($e);
             if ($refusal instanceof BudgetCheckResult) {
@@ -1005,7 +1009,9 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
-            $this->eventStream->send($this->buildErrorResponse($this->labels->get('error.unexpected'), $e));
+            $this->eventStream->send(
+                $this->creditRefusal->payloadFor($e) ?? $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
+            );
         }
 
         return new NullResponse();
@@ -1096,7 +1102,7 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
                 $rateLimitResult,
                 500,
@@ -1410,6 +1416,19 @@ final readonly class AjaxController
     private function budgetRefusedResponse(BudgetCheckResult $refusal, RateLimitResult $rateLimitResult): JsonResponse
     {
         return $this->budgetRefusal->response($refusal, $rateLimitResult);
+    }
+
+    /**
+     * The SSE answer to a failed call: used-up credit by name, any other
+     * failure with the given message.
+     */
+    private function sseFailureResponse(Throwable $error, string $message): Response
+    {
+        $refusal = $this->creditRefusal->payloadFor($error);
+
+        return $refusal === null
+            ? $this->sseErrorResponse($message, 500)
+            : $this->sseErrorResponse($refusal, CreditRefusal::HTTP_STATUS);
     }
 
     /**

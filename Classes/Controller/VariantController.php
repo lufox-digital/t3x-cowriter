@@ -18,6 +18,7 @@ use Netresearch\T3Cowriter\Domain\DTO\VariantShowRequest;
 use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
@@ -87,6 +88,7 @@ final readonly class VariantController
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
         private ?AboutBuilder $about = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function proposeAction(ServerRequestInterface $request): ResponseInterface
@@ -299,7 +301,7 @@ final readonly class VariantController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Audience variant: the rewrite failed', ['exception' => $e->getMessage()]);
 
-            return $this->failure($this->modelErrorMessage($e, 'variant.error.noRewrite'), $rateLimitResult, 502);
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->failure($this->modelErrorMessage($e, 'variant.error.noRewrite'), $rateLimitResult, 502);
         }
 
         if ($proposal->isEmpty()) {

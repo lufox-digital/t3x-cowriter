@@ -16,6 +16,7 @@ use Netresearch\T3Cowriter\Domain\DTO\FieldSuggestionRequest;
 use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldKind;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldProfile;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldSuggestionException;
@@ -60,6 +61,7 @@ final readonly class FieldSuggestionController
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
         private ?AboutBuilder $about = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function suggestAction(ServerRequestInterface $request): ResponseInterface
@@ -143,7 +145,7 @@ final readonly class FieldSuggestionController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Field suggestion failed', ['exception' => $e->getMessage()]);
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->errorMessage($e)],
                 $rateLimitResult,
                 502,

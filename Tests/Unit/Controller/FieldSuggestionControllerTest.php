@@ -20,6 +20,7 @@ use Netresearch\NrLlm\Provider\Exception\ProviderResponseException;
 use Netresearch\NrLlm\Testing\FakeCompletionService;
 use Netresearch\T3Cowriter\Controller\FieldSuggestionController;
 use Netresearch\T3Cowriter\Domain\DTO\FieldSuggestionRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldKind;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldProfile;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldSuggestionException;
@@ -34,6 +35,7 @@ use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Transparency\AboutBuilder;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -61,6 +63,7 @@ use TYPO3\CMS\Core\Context\Context;
 #[CoversClass(RecordContext::class)]
 #[CoversClass(SuggestionNormalizer::class)]
 #[CoversClass(Tca::class)]
+#[CoversClass(CreditRefusal::class)]
 final class FieldSuggestionControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;
@@ -198,6 +201,21 @@ final class FieldSuggestionControllerTest extends TestCase
         );
         self::assertSame(FieldSuggestionService::schema(3), $this->completion->completeStructuredForConfigurationCalls[0]['schema']);
         self::assertSame('20', $response->getHeaderLine('X-RateLimit-Limit'));
+    }
+
+    #[Test]
+    public function aSuggestionWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->completion->throwable = new UsedUpCreditFailure();
+
+        $response = $this->subject()->suggestAction($this->request($this->body()));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->json($response));
     }
 
     #[Test]

@@ -20,11 +20,13 @@ use Netresearch\NrLlm\Provider\Middleware\Usage\SpecializedUsageIntent;
 use Netresearch\NrLlm\Service\BudgetServiceInterface;
 use Netresearch\NrLlm\Service\Guardrail\InputGuardrailScreener;
 use Netresearch\NrLlm\Service\UsageTrackerServiceInterface;
+use Netresearch\NrLlm\Specialized\Exception\ServiceQuotaExceededException;
 use Netresearch\NrLlm\Specialized\Image\DallEImageService;
 use Netresearch\NrLlm\Specialized\Pricing\SpecializedCostCalculatorInterface;
 use Netresearch\NrVault\Service\VaultServiceInterface;
 use Netresearch\T3Cowriter\Controller\ImageGenerationController;
 use Netresearch\T3Cowriter\Domain\DTO\ImageGenerationRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\Image\GeneratedImageStorageInterface;
 use Netresearch\T3Cowriter\Service\Image\ImageGenerationConfiguration;
 use Netresearch\T3Cowriter\Service\Image\ImageRejectedException;
@@ -51,6 +53,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Stringable;
+use Throwable;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -69,6 +72,7 @@ use TYPO3\CMS\Core\Resource\Folder;
 #[CoversClass(ImageGenerationRequest::class)]
 #[CoversClass(ImageGenerationConfiguration::class)]
 #[CoversClass(StoredImage::class)]
+#[CoversClass(CreditRefusal::class)]
 final class ImageGenerationControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;
@@ -91,6 +95,11 @@ final class ImageGenerationControllerTest extends TestCase
     private ?ProviderCallContext $capturedContext = null;
 
     /**
+     * What the call through the pipeline throws; null lets it reach the client.
+     */
+    private ?Throwable $providerFailure = null;
+
+    /**
      * What the controller logged: [level, message, context].
      *
      * @var list<array{string, string, array<mixed>}>
@@ -102,6 +111,7 @@ final class ImageGenerationControllerTest extends TestCase
         $this->useXliffLanguageService();
         $this->sentPayloads    = [];
         $this->capturedContext = null;
+        $this->providerFailure = null;
         $this->logged          = [];
     }
 
@@ -404,6 +414,21 @@ final class ImageGenerationControllerTest extends TestCase
     }
 
     #[Test]
+    public function anImageWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->providerFailure = new ServiceQuotaExceededException('refused', 'image', ['provider' => 'openai', 'reason' => 'insufficient_quota']);
+
+        $response = $this->controller()->generateAction($this->jsonRequest(['prompt' => 'A lighthouse']));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->decode($response));
+    }
+
+    #[Test]
     public function aProviderRateLimitIsAnsweredAs429(): void
     {
         $response = $this->controller(providerStatus: 429)->generateAction($this->jsonRequest(['prompt' => 'A lighthouse']));
@@ -701,6 +726,9 @@ final class ImageGenerationControllerTest extends TestCase
     {
         $capture = function (ProviderCallContext $context): void {
             $this->capturedContext = $context;
+            if ($this->providerFailure instanceof Throwable) {
+                throw $this->providerFailure;
+            }
         };
 
         // No `readonly class`: anonymous readonly classes need PHP 8.3.
