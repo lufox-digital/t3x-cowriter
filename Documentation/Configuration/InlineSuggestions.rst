@@ -103,8 +103,8 @@ Costs:
 *   When the budget refuses a suggestion, the editor stops asking until the
     page is reloaded. The refusal is not shown while typing; the Cowriter
     dialog shows the editor's usage and limits. The same applies when the
-    credit of the AI provider is used up; every other function of the
-    Cowriter then says so.
+    credit of the AI provider is used up, if the installed nr-llm release
+    reports that; every other function of the Cowriter then says so.
 
 Accessibility:
 

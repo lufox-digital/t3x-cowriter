@@ -23,6 +23,7 @@ use Netresearch\NrLlm\Service\Tool\ToolExecutionContext;
 use Netresearch\NrLlm\Service\Tool\ToolLoopServiceInterface;
 use Netresearch\T3Cowriter\Controller\ToolController;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
@@ -38,6 +39,7 @@ use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Context\Context;
 
 #[CoversClass(ToolController::class)]
+#[CoversClass(CreditRefusal::class)]
 final class ToolControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

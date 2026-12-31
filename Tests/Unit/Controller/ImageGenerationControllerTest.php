@@ -26,6 +26,7 @@ use Netresearch\NrLlm\Specialized\Pricing\SpecializedCostCalculatorInterface;
 use Netresearch\NrVault\Service\VaultServiceInterface;
 use Netresearch\T3Cowriter\Controller\ImageGenerationController;
 use Netresearch\T3Cowriter\Domain\DTO\ImageGenerationRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\Image\GeneratedImageStorageInterface;
 use Netresearch\T3Cowriter\Service\Image\ImageGenerationConfiguration;
 use Netresearch\T3Cowriter\Service\Image\ImageRejectedException;
@@ -71,6 +72,7 @@ use TYPO3\CMS\Core\Resource\Folder;
 #[CoversClass(ImageGenerationRequest::class)]
 #[CoversClass(ImageGenerationConfiguration::class)]
 #[CoversClass(StoredImage::class)]
+#[CoversClass(CreditRefusal::class)]
 final class ImageGenerationControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

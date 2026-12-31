@@ -37,6 +37,7 @@ use Netresearch\NrLlm\Specialized\Translation\TranslatorRegistry;
 use Netresearch\NrLlm\Specialized\Translation\TranslatorResult;
 use Netresearch\NrVault\Service\VaultServiceInterface;
 use Netresearch\T3Cowriter\Controller\TranslationController;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\DiagnosticService;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticCheck;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticResult;
@@ -73,6 +74,7 @@ use TYPO3\CMS\Core\Http\Uri;
 
 #[CoversClass(TranslationController::class)]
 #[CoversClass(TranslationPolishConfiguration::class)]
+#[CoversClass(CreditRefusal::class)]
 final class TranslationControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

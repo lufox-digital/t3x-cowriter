@@ -18,6 +18,7 @@ use Netresearch\NrLlm\Exception\GuardrailViolationException;
 use Netresearch\NrLlm\Service\Feature\VisionServiceInterface;
 use Netresearch\NrLlm\Service\Option\VisionOptions;
 use Netresearch\T3Cowriter\Controller\VisionController;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Vision\AltTextPrompt;
@@ -49,6 +50,7 @@ use TYPO3\CMS\Core\Resource\ResourceStorage;
 #[CoversClass(VisionController::class)]
 #[CoversClass(ImageFileReader::class)]
 #[CoversClass(ImageFileException::class)]
+#[CoversClass(CreditRefusal::class)]
 final class VisionControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

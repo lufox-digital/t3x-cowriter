@@ -21,6 +21,7 @@ use Netresearch\T3Cowriter\Controller\PresentationController;
 use Netresearch\T3Cowriter\Domain\DTO\PresentationCreateRequest;
 use Netresearch\T3Cowriter\Domain\DTO\PresentationProposeRequest;
 use Netresearch\T3Cowriter\Domain\DTO\PresentationSwitchRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\Presentation\Layout;
 use Netresearch\T3Cowriter\Service\Presentation\PresentationConfiguration;
 use Netresearch\T3Cowriter\Service\Presentation\PresentationElement;
@@ -64,6 +65,7 @@ use TYPO3\CMS\Core\Http\Uri;
 #[CoversClass(PresentationConfiguration::class)]
 #[CoversClass(PresentationSwitchRequest::class)]
 #[CoversClass(PresentationSwitchToken::class)]
+#[CoversClass(CreditRefusal::class)]
 final class PresentationControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

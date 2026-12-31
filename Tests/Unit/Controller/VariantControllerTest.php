@@ -24,6 +24,7 @@ use Netresearch\T3Cowriter\Domain\DTO\VariantCreateRequest;
 use Netresearch\T3Cowriter\Domain\DTO\VariantProposeRequest;
 use Netresearch\T3Cowriter\Domain\DTO\VariantRequestValue;
 use Netresearch\T3Cowriter\Domain\DTO\VariantShowRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Style\StyleInstructionBuilder;
@@ -70,6 +71,7 @@ use TYPO3\CMS\Core\Http\Uri;
 #[CoversClass(VariantProposalService::class)]
 #[CoversClass(VariantProposal::class)]
 #[CoversClass(VariantElement::class)]
+#[CoversClass(CreditRefusal::class)]
 final class VariantControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

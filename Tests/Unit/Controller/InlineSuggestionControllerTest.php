@@ -20,6 +20,7 @@ use Netresearch\NrLlm\Testing\FakeCompletionService;
 use Netresearch\T3Cowriter\Controller\InlineSuggestionController;
 use Netresearch\T3Cowriter\Domain\DTO\InlineSuggestionRequest;
 use Netresearch\T3Cowriter\Service\CallerSource;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\InlineSuggestion\InlineSuggestionConfiguration;
 use Netresearch\T3Cowriter\Service\InlineSuggestion\SuggestionText;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
@@ -45,6 +46,7 @@ use TYPO3\CMS\Core\Context\Context;
 #[CoversClass(InlineSuggestionRequest::class)]
 #[CoversClass(InlineSuggestionConfiguration::class)]
 #[CoversClass(SuggestionText::class)]
+#[CoversClass(CreditRefusal::class)]
 final class InlineSuggestionControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;

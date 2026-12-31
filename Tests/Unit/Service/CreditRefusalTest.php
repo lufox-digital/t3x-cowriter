@@ -13,6 +13,7 @@ use Netresearch\NrLlm\Provider\Exception\FallbackChainExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderException;
 use Netresearch\NrLlm\Specialized\Exception\ServiceQuotaExceededException;
 use Netresearch\NrLlm\Specialized\Exception\ServiceUnavailableException;
+use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
@@ -25,6 +26,8 @@ use RuntimeException;
 use Throwable;
 
 #[CoversClass(CreditRefusal::class)]
+#[CoversClass(BackendLabels::class)]
+#[CoversClass(RateLimitResult::class)]
 final class CreditRefusalTest extends TestCase
 {
     use XliffLanguageServiceTrait;

@@ -134,7 +134,9 @@ Optional fields are ``audience`` and ``tone`` (uid of a prompt snippet), ``lengt
 ``editorCapabilities`` (text). ``/cowriter/task-stream`` takes the same request,
 answers with Server-Sent Events and ignores ``variants`` and ``useTools``. A refusal
 before the stream starts, for example an invalid request or a used-up budget, is a
-JSON response as described above.
+JSON response as described above. The provider is called after the stream has
+started, so its failure arrives as an event with ``error``, used-up credit with
+``creditExhausted`` too, and the HTTP status stays 200.
 
 Translation
 ===========
@@ -332,7 +334,8 @@ All endpoints use standard HTTP status codes:
 *   **429** — rate limit exceeded (with ``Retry-After``), the AI budget is used up
     (with ``budgetExceeded`` in the answer), or the credit of the AI provider is used
     up or its spending limit is reached (with ``creditExhausted`` in the answer; the
-    same request is refused until an administrator acts)
+    same request is refused until an administrator acts). ``/cowriter/task-stream``
+    reports used-up credit in an event instead
 *   **500**, **502** — the request to the language model failed
 
 .. code-block:: json

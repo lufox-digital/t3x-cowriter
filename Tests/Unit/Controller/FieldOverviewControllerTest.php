@@ -19,6 +19,7 @@ use Netresearch\NrLlm\Provider\Exception\ProviderResponseException;
 use Netresearch\NrLlm\Testing\FakeCompletionService;
 use Netresearch\T3Cowriter\Controller\FieldOverviewController;
 use Netresearch\T3Cowriter\Domain\DTO\FieldOverviewRequest;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldKind;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldOverviewService;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldProfile;
@@ -60,6 +61,7 @@ use TYPO3\CMS\Core\Context\Context;
 #[CoversClass(RecordContext::class)]
 #[CoversClass(SuggestionNormalizer::class)]
 #[CoversClass(Tca::class)]
+#[CoversClass(CreditRefusal::class)]
 final class FieldOverviewControllerTest extends TestCase
 {
     use XliffLanguageServiceTrait;
