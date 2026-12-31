@@ -1028,6 +1028,11 @@ describe('Cowriter Plugin', () => {
     });
 
     describe('cowriterVision button', () => {
+        const UNSUPPORTED_IMAGE = [
+            'No alternative text set',
+            'The Cowriter can set the text only for images inserted with the image plugin of the editor. The content was not changed.',
+            8,
+        ];
         let plugin;
         let mockEditor;
         let componentCallbacks;
@@ -1184,7 +1189,9 @@ describe('Cowriter Plugin', () => {
             consoleSpy.mockRestore();
         });
 
-        it('should detect image from editing view fallback (img element)', async () => {
+        it('says that it cannot set the text of an image only the editing view knows (img element)', async () => {
+            const { default: Notification } = await import('@typo3/backend/notification.js');
+            Notification.warning.mockClear();
             // No image in model selection
             mockEditor.model.document.selection.getSelectedElement = vi.fn().mockReturnValue(null);
 
@@ -1208,10 +1215,14 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/fallback.jpg', undefined, null, null);
+            expect(mockAnalyzeImage).not.toHaveBeenCalled();
+            expect(mockEditor.model.change).not.toHaveBeenCalled();
+            expect(Notification.warning).toHaveBeenCalledWith(...UNSUPPORTED_IMAGE);
         });
 
-        it('should detect image from editing view fallback (child img element)', async () => {
+        it('says that it cannot set the text of an image only the editing view knows (child img element)', async () => {
+            const { default: Notification } = await import('@typo3/backend/notification.js');
+            Notification.warning.mockClear();
             mockEditor.model.document.selection.getSelectedElement = vi.fn().mockReturnValue(null);
 
             const childImg = {
@@ -1237,10 +1248,14 @@ describe('Cowriter Plugin', () => {
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/child.jpg', undefined, null, null);
+            expect(mockAnalyzeImage).not.toHaveBeenCalled();
+            expect(mockEditor.model.change).not.toHaveBeenCalled();
+            expect(Notification.warning).toHaveBeenCalledWith(...UNSUPPORTED_IMAGE);
         });
 
-        it('should use insertText when selected element is not an image', async () => {
+        it('says that it cannot set the text when the selected element is none of the known images', async () => {
+            const { default: Notification } = await import('@typo3/backend/notification.js');
+            Notification.warning.mockClear();
             // Model selection returns a non-image element
             const nonImageElement = {
                 is: vi.fn(() => false),
@@ -1248,7 +1263,7 @@ describe('Cowriter Plugin', () => {
             };
             mockEditor.model.document.selection.getSelectedElement = vi.fn().mockReturnValue(nonImageElement);
 
-            // But editing view has an img (for URL detection)
+            // But editing view has an img
             const viewImg = {
                 is: vi.fn((_, name) => name === 'img'),
                 getAttribute: vi.fn().mockReturnValue('https://example.com/img.jpg'),
@@ -1265,17 +1280,12 @@ describe('Cowriter Plugin', () => {
                 },
             };
 
-            // Mock insertText on writer
-            mockEditor._writer.insertText = vi.fn();
-            const mockPosition = { offset: 0 };
-            mockEditor.model.document.selection.getFirstPosition = vi.fn().mockReturnValue(mockPosition);
-
             const button = componentCallbacks['cowriterVision']();
             await button.fire('execute');
 
-            expect(mockAnalyzeImage).toHaveBeenCalledWith('https://example.com/img.jpg', undefined, null, null);
-            // Since selectedElement.is('element', 'imageBlock') returns false, insertText is used
-            expect(mockEditor._writer.insertText).toHaveBeenCalledWith('A cat', mockPosition);
+            expect(mockAnalyzeImage).not.toHaveBeenCalled();
+            expect(mockEditor.model.change).not.toHaveBeenCalled();
+            expect(Notification.warning).toHaveBeenCalledWith(...UNSUPPORTED_IMAGE);
         });
     });
 

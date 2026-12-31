@@ -26,6 +26,11 @@ image's alternative text.
     metadata; the metadata does not change
 4.  Check the text in the image dialog: a model can describe an image wrongly
 
+The button works only with images inserted with the image plugin. For any other
+image, for example one with an external address that was typed into the source
+code, a notice says that no text was set. No request goes to a model, and the
+content stays unchanged.
+
 The text is written in the language of the record you edit: a content element in
 the German language of the site gets a German alternative text. A new record
 that has not been saved yet has no known language, and the model chooses one.

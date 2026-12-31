@@ -581,6 +581,10 @@
                 <source>The image was removed or replaced, or the editor was closed, before the answer arrived.</source>
                 <target>Das Bild wurde entfernt oder ersetzt oder der Editor wurde geschlossen, bevor die Antwort kam.</target>
             </trans-unit>
+            <trans-unit id="ckeditor.vision.unsupportedImage.message" resname="ckeditor.vision.unsupportedImage.message">
+                <source>The Cowriter can set the text only for images inserted with the image plugin of the editor. The content was not changed.</source>
+                <target>Der Cowriter kann den Text nur bei Bildern setzen, die mit dem Bild-Plugin des Editors eingefügt wurden. Der Inhalt wurde nicht geändert.</target>
+            </trans-unit>
             <trans-unit id="ckeditor.vision.failed" resname="ckeditor.vision.failed">
                 <source>Alt text generation failed</source>
                 <target>Alternativtext konnte nicht erzeugt werden</target>
