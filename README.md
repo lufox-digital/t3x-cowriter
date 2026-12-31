@@ -57,7 +57,7 @@ Every function needs nr_llm, and most need a default LLM configuration there. Im
 
 - TYPO3 13.4 LTS or 14.3 LTS, installed with Composer
 - PHP 8.2 to 8.6
-- [netresearch/nr-llm](https://github.com/lufox-digital/t3x-nr-llm) 0.43.9 to 0.55
+- [netresearch/nr-llm](https://github.com/lufox-digital/t3x-nr-llm) 0.43.9 to 0.56
 
 ## Quick start
 

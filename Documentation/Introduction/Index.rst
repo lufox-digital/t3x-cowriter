@@ -136,4 +136,4 @@ Requirements
 *   TYPO3 13.4 LTS or 14.3 LTS
 *   PHP 8.2 to 8.6
 *   The system extension ``rte_ckeditor``
-*   ``nr_llm`` 0.43.9 to 0.55
+*   ``nr_llm`` 0.43.9 to 0.56
