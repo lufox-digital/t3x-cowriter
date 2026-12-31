@@ -219,10 +219,6 @@ final readonly class TranslationController
                 'targetLanguage' => $translationRequest->targetLanguage,
             ]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
             $userError = $this->getUserFriendlyError($e);
 
             $errorData = ['success' => false, 'error' => $userError];
@@ -234,7 +230,7 @@ final readonly class TranslationController
                 }
             }
 
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 $errorData,
                 $rateLimitResult,
                 500,

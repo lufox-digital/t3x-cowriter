@@ -159,8 +159,10 @@ true`, the limit named in the editor's language — before the generic error pat
 
 Used-up credit of the provider account (nr-llm ADR-339) is no budget refusal:
 the provider refuses the call. Every action that calls a model logs the failure
-and then asks `CreditRefusal::isCauseOf($e)`, in the `ProviderException` branch
-as well as in the `Throwable` branch, before it answers with a general sentence.
+and then answers with `$this->creditRefusal->responseFor($e, $rateLimitResult) ??`
+and its general sentence, in the `ProviderException` branch as well as in the
+`Throwable` branch. `responseFor()` is null for any other failure. An event
+stream does the same with `payloadFor($e)`.
 
 ### Diagnostic Integration
 

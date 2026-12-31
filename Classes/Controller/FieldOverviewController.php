@@ -157,11 +157,7 @@ final readonly class FieldOverviewController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Field overview failed', ['exception' => $e->getMessage()]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->errorMessage($e)],
                 $rateLimitResult,
                 502,

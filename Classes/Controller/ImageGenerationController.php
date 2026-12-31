@@ -174,11 +174,7 @@ final readonly class ImageGenerationController
                 'model'     => $model,
             ]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->generationError($e)],
                 $rateLimitResult,
                 $e instanceof ServiceQuotaExceededException ? 429 : 500,

@@ -58,6 +58,26 @@ final readonly class CreditRefusal
     }
 
     /**
+     * The answer to a failure used-up credit is behind; null for any other
+     * failure, which the caller answers itself.
+     */
+    public function responseFor(Throwable $error, RateLimitResult $rateLimitResult): ?JsonResponse
+    {
+        return self::isCauseOf($error) ? $this->response($rateLimitResult) : null;
+    }
+
+    /**
+     * The JSON body for a failure used-up credit is behind, for an event
+     * stream; null for any other failure.
+     *
+     * @return array{success: false, error: string, creditExhausted: true}|null
+     */
+    public function payloadFor(Throwable $error): ?array
+    {
+        return self::isCauseOf($error) ? $this->payload() : null;
+    }
+
+    /**
      * The refusal as JSON response, with the rate-limit headers of the request.
      */
     public function response(RateLimitResult $rateLimitResult): JsonResponse

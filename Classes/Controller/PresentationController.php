@@ -287,11 +287,7 @@ final readonly class PresentationController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Alternative presentation: the section proposal failed', ['exception' => $e->getMessage()]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->failure($this->modelErrorMessage($e, 'presentation.error.noSplit'), $rateLimitResult, 502);
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->failure($this->modelErrorMessage($e, 'presentation.error.noSplit'), $rateLimitResult, 502);
         }
 
         if ($proposal->sections === []) {

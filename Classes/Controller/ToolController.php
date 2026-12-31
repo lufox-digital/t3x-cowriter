@@ -166,11 +166,7 @@ final readonly class ToolController
                 'exception' => $e->getMessage(),
             ]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.tool')],
                 $rateLimitResult,
                 500,

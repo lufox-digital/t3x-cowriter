@@ -301,11 +301,7 @@ final readonly class VariantController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Audience variant: the rewrite failed', ['exception' => $e->getMessage()]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->failure($this->modelErrorMessage($e, 'variant.error.noRewrite'), $rateLimitResult, 502);
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->failure($this->modelErrorMessage($e, 'variant.error.noRewrite'), $rateLimitResult, 502);
         }
 
         if ($proposal->isEmpty()) {

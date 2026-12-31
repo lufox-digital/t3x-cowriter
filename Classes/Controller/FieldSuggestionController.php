@@ -145,11 +145,7 @@ final readonly class FieldSuggestionController
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Field suggestion failed', ['exception' => $e->getMessage()]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->errorMessage($e)],
                 $rateLimitResult,
                 502,

@@ -130,11 +130,7 @@ final readonly class VisionController
                 'imageUrl'  => substr($visionRequest->imageUrl, 0, 100),
             ]);
 
-            if (CreditRefusal::isCauseOf($e)) {
-                return $this->creditRefusal->response($rateLimitResult);
-            }
-
-            return $this->jsonResponseWithRateLimitHeaders(
+            return $this->creditRefusal->responseFor($e, $rateLimitResult) ?? $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.vision')],
                 $rateLimitResult,
                 500,
