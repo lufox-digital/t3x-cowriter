@@ -128,7 +128,7 @@
             "@ci:test:changelog"
         ],
         "ci:test:php:lint": [
-            "phplint --configuration Build/.phplint.yml"
+            "phplint lint --configuration Build/.phplint.yml"
         ],
         "ci:test:php:phpstan": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then phpstan analyse -c Build/phpstan.neon \"$@\"; else ./Build/Scripts/runTests.sh -s phpstan \"$@\"; fi' --",
         "ci:test:php:phpstan:baseline": [
