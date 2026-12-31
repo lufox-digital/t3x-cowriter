@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\T3Cowriter\Tests\Unit\Service;
 
 use Netresearch\NrLlm\Provider\Exception\FallbackChainExhaustedException;
+use Netresearch\NrLlm\Provider\Exception\ProviderCreditExhaustedException;
 use Netresearch\NrLlm\Provider\Exception\ProviderException;
 use Netresearch\NrLlm\Specialized\Exception\ServiceQuotaExceededException;
 use Netresearch\NrLlm\Specialized\Exception\ServiceUnavailableException;
@@ -75,7 +76,7 @@ final class CreditRefusalTest extends TestCase
     #[Test]
     public function nrLlmsExceptionIsFound(): void
     {
-        $class = 'Netresearch\\NrLlm\\Provider\\Exception\\ProviderCreditExhaustedException';
+        $class = ProviderCreditExhaustedException::class;
         if (!class_exists($class)) {
             self::markTestSkipped('The installed nr-llm has no exception for used-up credit (nr-llm ADR-339).');
         }

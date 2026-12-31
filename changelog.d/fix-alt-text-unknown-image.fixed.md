@@ -1,1 +1,0 @@
-- "Generate alt text" says that it cannot set the text of an image that the image plugin did not insert, for example an external image, and leaves the content unchanged. It wrote the answer into the content as text ([#347](https://github.com/lufox-digital/t3x-cowriter/issues/347)).

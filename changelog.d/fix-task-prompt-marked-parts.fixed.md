@@ -1,1 +1,0 @@
-- The content of a page or of the editor stays inside its marked part of a task request, also when it holds the tags `<reference_context>` or `<editor_content>`. AI Cowriter neutralises these tags inside the content before it builds the prompt.
