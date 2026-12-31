@@ -36,6 +36,7 @@ use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
 use Netresearch\T3Cowriter\Service\ContextAssemblyServiceInterface;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\DiagnosticService;
 use Netresearch\T3Cowriter\Service\DialogTasks;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticCheck;
@@ -156,6 +157,7 @@ final readonly class AjaxController
         // to the overview module.
         private ?ModuleProvider $moduleProvider = null,
         private PromptParts $promptParts = new PromptParts(),
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     /**
@@ -227,6 +229,10 @@ final readonly class AjaxController
         } catch (ProviderException $e) {
             $this->logger->error('Chat provider error', ['exception' => $e->getMessage()]);
 
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
+
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
@@ -242,6 +248,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
@@ -325,6 +335,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
+
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
@@ -340,6 +354,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
@@ -430,6 +448,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->sseErrorResponse($this->creditRefusal->payload(), CreditRefusal::HTTP_STATUS);
+            }
+
             return $this->sseErrorResponse($this->labels->get('error.provider'), 500);
         } catch (Throwable $e) {
             $refusal = BudgetRefusal::find($e);
@@ -441,6 +463,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->sseErrorResponse($this->creditRefusal->payload(), CreditRefusal::HTTP_STATUS);
+            }
 
             return $this->sseErrorResponse(LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.unexpected'), 500);
         }
@@ -639,6 +665,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
             ]);
 
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
+
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.provider'), $e),
                 $rateLimitResult,
@@ -655,6 +685,10 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),
@@ -989,6 +1023,13 @@ final readonly class AjaxController
                 'taskUid'   => $dto->taskUid,
                 'exception' => $e->getMessage(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                $this->eventStream->send($this->creditRefusal->payload());
+
+                return new NullResponse();
+            }
+
             // The same payload a JSON answer carries: the guidance and, for a
             // configuration error, the status page link.
             $this->eventStream->send($this->buildErrorResponse($this->labels->get('error.provider'), $e));
@@ -1005,6 +1046,13 @@ final readonly class AjaxController
                 'exception' => $e->getMessage(),
                 'trace'     => $e->getTraceAsString(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                $this->eventStream->send($this->creditRefusal->payload());
+
+                return new NullResponse();
+            }
+
             $this->eventStream->send($this->buildErrorResponse($this->labels->get('error.unexpected'), $e));
         }
 
@@ -1095,6 +1143,10 @@ final readonly class AjaxController
                 'taskUid'   => $dto->taskUid,
                 'exception' => $e->getMessage(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 $this->buildErrorResponse($this->labels->get('error.unexpected'), $e),

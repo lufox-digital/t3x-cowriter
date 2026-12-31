@@ -25,6 +25,7 @@ use Netresearch\T3Cowriter\Service\Vision\ImageFileException;
 use Netresearch\T3Cowriter\Service\Vision\ImageFileReader;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
 use Netresearch\T3Cowriter\Tests\Support\PngChunks;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -482,6 +483,23 @@ final class VisionControllerTest extends TestCase
         $data = json_decode((string) $response->getBody(), true);
         self::assertFalse($data['success']);
         self::assertStringContainsString('maximum length', $data['error']);
+    }
+
+    #[Test]
+    public function anAnalysisWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->rateLimiterStub->method('checkLimit')
+            ->willReturn(new RateLimitResult(true, 20, 19, time() + 60));
+        $this->visionServiceStub->method('analyzeImageFull')->willThrowException(new UsedUpCreditFailure());
+
+        $response = $this->subject->analyzeAction($this->createJsonRequest(['imageUrl' => 'https://example.com/a.png']));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], json_decode((string) $response->getBody(), true));
     }
 
     #[Test]

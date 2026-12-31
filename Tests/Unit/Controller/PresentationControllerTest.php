@@ -36,6 +36,7 @@ use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Transparency\AboutBuilder;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
 use Netresearch\T3Cowriter\Tests\Support\RecordingLogger;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -325,6 +326,22 @@ final class PresentationControllerTest extends TestCase
 
         self::assertSame(502, $response->getStatusCode());
         self::assertStringStartsWith('No usable division into sections was proposed.', (string) ($this->json($response)['error'] ?? ''));
+    }
+
+    #[Test]
+    public function aModelCallWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->useElement($this->element(self::WITHOUT_HEADINGS));
+        $this->completion->throwable = new UsedUpCreditFailure();
+
+        $response = $this->subject()->proposeAction($this->request(['uid' => 10]));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->json($response));
     }
 
     #[Test]

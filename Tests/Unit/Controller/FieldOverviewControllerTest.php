@@ -34,6 +34,7 @@ use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Transparency\AboutBuilder;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -353,6 +354,21 @@ final class FieldOverviewControllerTest extends TestCase
             'in the language of the page content',
             (string) $this->completion->completeStructuredForConfigurationCalls[0]['options']?->getSystemPrompt(),
         );
+    }
+
+    #[Test]
+    public function aReviewWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->completion->throwable = new UsedUpCreditFailure();
+
+        $response = $this->subject()->suggestAllAction($this->request($this->body()));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->json($response));
     }
 
     #[Test]

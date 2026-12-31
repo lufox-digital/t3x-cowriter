@@ -28,6 +28,7 @@ use Netresearch\NrLlm\Service\LlmConfigurationServiceInterface;
 use Netresearch\NrLlm\Service\LlmServiceManagerInterface;
 use Netresearch\NrLlm\Service\Option\TranslationOptions;
 use Netresearch\NrLlm\Service\UsageTrackerServiceInterface;
+use Netresearch\NrLlm\Specialized\Exception\ServiceUnavailableException;
 use Netresearch\NrLlm\Specialized\Pricing\SpecializedCostCalculatorInterface;
 use Netresearch\NrLlm\Specialized\Translation\DeepLTranslator;
 use Netresearch\NrLlm\Specialized\Translation\LlmTranslator;
@@ -44,8 +45,10 @@ use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Translation\TranslationPolishConfiguration;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +63,7 @@ use Psr\Http\Message\UriInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use stdClass;
+use Throwable;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -333,6 +337,34 @@ final class TranslationControllerTest extends TestCase
         self::assertStringContainsString('failed', $data['error']);
         self::assertSame('20', $response->getHeaderLine('X-RateLimit-Limit'));
         self::assertSame('19', $response->getHeaderLine('X-RateLimit-Remaining'));
+    }
+
+    #[Test]
+    #[DataProvider('creditFailures')]
+    public function aTranslationWithoutCreditIsA429ThatNamesTheAdministrator(Throwable $failure): void
+    {
+        $this->rateLimiterStub->method('checkLimit')
+            ->willReturn(new RateLimitResult(true, 20, 19, time() + 60));
+        $this->translationServiceStub->method('translate')->willThrowException($failure);
+
+        $response = $this->subject->translateAction($this->createJsonRequest(['text' => 'Hello', 'targetLanguage' => 'de']));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], json_decode((string) $response->getBody(), true));
+    }
+
+    /**
+     * @return iterable<string, array{Throwable}>
+     */
+    public static function creditFailures(): iterable
+    {
+        yield 'the language model' => [new UsedUpCreditFailure()];
+
+        yield 'the translator' => [new ServiceUnavailableException('DeepL quota exceeded', 'translation', ['provider' => 'deepl', 'reason' => 'insufficient_quota'])];
     }
 
     #[Test]

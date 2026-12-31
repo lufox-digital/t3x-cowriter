@@ -18,6 +18,7 @@ use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\InlineSuggestion\InlineSuggestionConfiguration;
 use Netresearch\T3Cowriter\Service\InlineSuggestion\SuggestionText;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
@@ -69,6 +70,7 @@ final readonly class InlineSuggestionController
         private LoggerInterface $logger,
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function suggestAction(ServerRequestInterface $request): ResponseInterface
@@ -143,6 +145,10 @@ final readonly class InlineSuggestionController
 
             // The editor's text is not logged: it is the record's content.
             $this->logger->error('Inline suggestion failed', ['exception' => $e->getMessage()]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             $reason = LlmErrorClassifier::guardrailReason($e);
 

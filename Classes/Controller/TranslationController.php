@@ -22,6 +22,7 @@ use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\DiagnosticService;
 use Netresearch\T3Cowriter\Service\Dto\DiagnosticCheck;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
@@ -64,6 +65,7 @@ final readonly class TranslationController
         // Optional so manual constructions keep working; without it an error
         // carries no link to the overview module.
         private ?ModuleProvider $moduleProvider = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function translateAction(ServerRequestInterface $request): ResponseInterface
@@ -216,6 +218,10 @@ final readonly class TranslationController
                 'exception'      => $e->getMessage(),
                 'targetLanguage' => $translationRequest->targetLanguage,
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             $userError = $this->getUserFriendlyError($e);
 

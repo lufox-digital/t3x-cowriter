@@ -329,8 +329,10 @@ All endpoints use standard HTTP status codes:
     prevent the step
 *   **422** — the text is empty, too short or too long, the file is no image that can
     be sent, or the field is the URL segment of the root page of a site
-*   **429** — rate limit exceeded (with ``Retry-After``), or the AI budget is used up
-    (with ``budgetExceeded`` in the answer)
+*   **429** — rate limit exceeded (with ``Retry-After``), the AI budget is used up
+    (with ``budgetExceeded`` in the answer), or the credit of the AI provider is used
+    up or its spending limit is reached (with ``creditExhausted`` in the answer; the
+    same request is refused until an administrator acts)
 *   **500**, **502** — the request to the language model failed
 
 .. code-block:: json

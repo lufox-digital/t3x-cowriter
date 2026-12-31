@@ -16,6 +16,7 @@ use Netresearch\T3Cowriter\Domain\DTO\FieldOverviewRequest;
 use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldKind;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldOverviewService;
 use Netresearch\T3Cowriter\Service\FieldSuggestion\FieldProfile;
@@ -66,6 +67,7 @@ final readonly class FieldOverviewController
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
         private ?AboutBuilder $about = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function suggestAllAction(ServerRequestInterface $request): ResponseInterface
@@ -154,6 +156,10 @@ final readonly class FieldOverviewController
 
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Field overview failed', ['exception' => $e->getMessage()]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->errorMessage($e)],

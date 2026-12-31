@@ -26,6 +26,7 @@ use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Netresearch\T3Cowriter\Service\RateLimitResult;
 use Netresearch\T3Cowriter\Service\Vision\RecordLanguageResolverInterface;
 use Netresearch\T3Cowriter\Tests\Support\ConfigurationAccessDouble;
+use Netresearch\T3Cowriter\Tests\Support\UsedUpCreditFailure;
 use Netresearch\T3Cowriter\Tests\Support\XliffLanguageServiceTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -296,6 +297,21 @@ final class InlineSuggestionControllerTest extends TestCase
 
         self::assertSame(403, $response->getStatusCode());
         self::assertSame([], $this->completion->completeForConfigurationCalls);
+    }
+
+    #[Test]
+    public function aSuggestionWithoutCreditIsA429ThatNamesTheAdministrator(): void
+    {
+        $this->completion->throwable = new UsedUpCreditFailure();
+
+        $response = $this->subject()->suggestAction($this->request(['text' => self::TEXT]));
+
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame([
+            'success'         => false,
+            'error'           => 'The credit for the AI service is used up, or a spending limit is reached. An administrator has to act.',
+            'creditExhausted' => true,
+        ], $this->json($response));
     }
 
     #[Test]

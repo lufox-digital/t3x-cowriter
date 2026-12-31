@@ -52,6 +52,8 @@ import { t } from '@netresearch/t3_cowriter/Labels';
  * Error with optional status URL for configuration issues and the HTTP status
  * of the failed response. budgetExceeded marks a call the editor's AI budget
  * refused: the message names the limit and is a notice, not a failure.
+ * creditExhausted marks a call the provider refuses until an administrator
+ * acts: waiting does not help.
  */
 class AIServiceError extends Error {
     /** @type {string|null} */
@@ -69,20 +71,27 @@ class AIServiceError extends Error {
      */
     guardrailStop = false;
 
+    /** @type {boolean} */
+    creditExhausted = false;
+
     /**
      * @param {string} message
      * @param {string|null} [statusUrl]
      * @param {number|null} [status]
      * @param {boolean} [budgetExceeded]
      * @param {boolean} [guardrailStop]
+     * @param {boolean} [creditExhausted]
      */
-    constructor(message, statusUrl = null, status = null, budgetExceeded = false, guardrailStop = false) {
+    constructor(
+        message, statusUrl = null, status = null, budgetExceeded = false, guardrailStop = false, creditExhausted = false,
+    ) {
         super(message);
         this.name = 'AIServiceError';
         this.statusUrl = statusUrl;
         this.status = status;
         this.budgetExceeded = budgetExceeded;
         this.guardrailStop = guardrailStop;
+        this.creditExhausted = creditExhausted;
     }
 }
 
@@ -210,6 +219,7 @@ export class AIService {
             response.status,
             body.budgetExceeded === true,
             body.guardrailStop === true,
+            body.creditExhausted === true,
         );
     }
 

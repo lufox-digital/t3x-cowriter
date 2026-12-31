@@ -17,6 +17,7 @@ use Netresearch\T3Cowriter\Domain\DTO\PresentationSwitchRequest;
 use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\Presentation\Block;
 use Netresearch\T3Cowriter\Service\Presentation\BlockParser;
@@ -94,6 +95,7 @@ final readonly class PresentationController
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
         private ?AboutBuilder $about = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function proposeAction(ServerRequestInterface $request): ResponseInterface
@@ -284,6 +286,10 @@ final readonly class PresentationController
 
             // Provider messages can carry request details: log them, never return them.
             $this->logger->error('Alternative presentation: the section proposal failed', ['exception' => $e->getMessage()]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->failure($this->modelErrorMessage($e, 'presentation.error.noSplit'), $rateLimitResult, 502);
         }

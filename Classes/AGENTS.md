@@ -68,6 +68,7 @@ Dependency injection is configured in `../Configuration/Services.yaml`; new serv
 | Service/RateLimiterService.php | Sliding window rate limiter implementation |
 | Service/RateLimitResult.php | Rate limit check result DTO |
 | Service/BudgetRefusal.php | 429 answer with a localised message naming the nr-llm budget limit that is used up |
+| Service/CreditRefusal.php | 429 answer with `creditExhausted: true` and a localised message that the credit of the provider account is used up and an administrator has to act |
 | Service/Vision/ | Alt-text prompt: instruction from `altText.prompt` (`AltTextPrompt`) plus the record's site language, read with the user's permissions (`RecordLanguageResolver`); the file of a selected rte_ckeditor_image image as a data URI, read with the user's file permissions and scaled down (`ImageFileReader`) |
 | Service/Image/ | Settings `image.enable`, `image.model` (`ImageGenerationConfiguration`); `GeneratedImageStorage` checks the returned bytes (finfo PNG/JPEG/WebP, 10 MB) and adds them to the editor's default upload folder via FAL with permission checks on |
 | Service/Presentation/ | Setting `presentation.enable` (`PresentationConfiguration`); stored text into blocks (`BlockParser`), sections from headings or the model's start blocks (`SectionPlanner`, `SectionProposalService`); which bootstrap_package layouts the editor may create (`PresentationAccess`, `PresentationElementReader`); the new element and its items through DataHandler, read back and undone when incomplete (`PresentationWriter`); showing it and hiding the original (`PresentationSwitcher`, `PresentationSwitchToken`); the introduction title in the content language (`ContentLanguageLabel`) |
@@ -155,6 +156,11 @@ true`, the limit named in the editor's language — before the generic error pat
     // ...
 }
 ```
+
+Used-up credit of the provider account (nr-llm ADR-339) is no budget refusal:
+the provider refuses the call. Every action that calls a model logs the failure
+and then asks `CreditRefusal::isCauseOf($e)`, in the `ProviderException` branch
+as well as in the `Throwable` branch, before it answers with a general sentence.
 
 ### Diagnostic Integration
 

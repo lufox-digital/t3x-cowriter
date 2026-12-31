@@ -260,6 +260,7 @@ describe('SuggestionScheduler', () => {
     it.each([
         ['the route refuses with 403', () => refusal(403)],
         ['the budget is used up', () => Object.assign(refusal(429), { budgetExceeded: true })],
+        ['the credit of the provider is used up', () => Object.assign(refusal(429), { creditExhausted: true })],
     ])('stops for good when %s', async (name, error) => {
         const subject = scheduler();
         subject.schedule();
@@ -364,6 +365,22 @@ describe('AIService.inlineSuggestion', () => {
             status: 429,
             retryAfter: 17,
         });
+    });
+
+    it('marks used-up credit of the provider', async () => {
+        respond(429, { success: false, error: 'The credit is used up.', creditExhausted: true });
+
+        await expect(new AIService().inlineSuggestion('Text')).rejects.toMatchObject({
+            message: 'The credit is used up.',
+            status: 429,
+            creditExhausted: true,
+        });
+    });
+
+    it('does not mark a rate limit as used-up credit', async () => {
+        respond(429, { success: false, error: 'Rate limit exceeded.' }, { 'Retry-After': '17' });
+
+        await expect(new AIService().inlineSuggestion('Text')).rejects.toMatchObject({ creditExhausted: false });
     });
 
     it('throws the status of a refusal', async () => {

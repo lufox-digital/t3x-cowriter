@@ -21,6 +21,7 @@ use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\Image\GeneratedImageStorageInterface;
 use Netresearch\T3Cowriter\Service\Image\ImageGenerationConfiguration;
 use Netresearch\T3Cowriter\Service\Image\ImageRejectedException;
@@ -67,6 +68,7 @@ final readonly class ImageGenerationController
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
         private ?AboutBuilder $about = null,
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function generateAction(ServerRequestInterface $request): ResponseInterface
@@ -171,6 +173,10 @@ final readonly class ImageGenerationController
                 'exception' => $e->getMessage(),
                 'model'     => $model,
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => $this->generationError($e)],

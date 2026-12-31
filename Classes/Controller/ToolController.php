@@ -20,6 +20,7 @@ use Netresearch\T3Cowriter\Service\BackendLabels;
 use Netresearch\T3Cowriter\Service\BudgetRefusal;
 use Netresearch\T3Cowriter\Service\CallerSource;
 use Netresearch\T3Cowriter\Service\ConfigurationSelector;
+use Netresearch\T3Cowriter\Service\CreditRefusal;
 use Netresearch\T3Cowriter\Service\LlmErrorClassifier;
 use Netresearch\T3Cowriter\Service\RateLimiterInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -50,6 +51,7 @@ final readonly class ToolController
         private LoggerInterface $logger,
         private BackendLabels $labels = new BackendLabels(),
         private BudgetRefusal $budgetRefusal = new BudgetRefusal(),
+        private CreditRefusal $creditRefusal = new CreditRefusal(),
     ) {}
 
     public function executeAction(ServerRequestInterface $request): ResponseInterface
@@ -163,6 +165,10 @@ final readonly class ToolController
             $this->logger->error('Tool execution failed', [
                 'exception' => $e->getMessage(),
             ]);
+
+            if (CreditRefusal::isCauseOf($e)) {
+                return $this->creditRefusal->response($rateLimitResult);
+            }
 
             return $this->jsonResponseWithRateLimitHeaders(
                 ['success' => false, 'error' => LlmErrorClassifier::guardrailReason($e) ?? $this->labels->get('error.tool')],
