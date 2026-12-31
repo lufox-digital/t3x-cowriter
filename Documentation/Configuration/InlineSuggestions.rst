@@ -104,7 +104,8 @@ Costs:
     page is reloaded. The refusal is not shown while typing; the Cowriter
     dialog shows the editor's usage and limits. The same applies when the
     credit of the AI provider is used up, if the installed nr-llm release
-    reports that; every other function of the Cowriter then says so.
+    reports that. The functions of the Cowriter dialog that use the same
+    provider then say so.
 
 Accessibility:
 
