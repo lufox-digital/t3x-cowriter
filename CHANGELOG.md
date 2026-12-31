@@ -10,6 +10,29 @@ Releases before the switch keep their original format below.
 
 ## [Unreleased]
 
+## [3.28.15] - 2026-12-31
+
+### Changed
+
+- nr-llm 0.56 is accepted, so the extension installs together with nr-llm 0.56.0.
+
+- The description of the extension says that it requires Composer. TER and the Extension Manager show this text. The README and the manual already say it.
+
+### Fixed
+
+- The security document names the two functions that do not use the provider of the selected configuration: a translation can go to a specialized translator such as DeepL, and images come from OpenAI only.
+- The manual says how an editor marks a text or an image of AI Cowriter: with the field *Written by AI* of nr-llm.
+
+- "Generate alt text" says that it cannot set the text of an image that the image plugin did not insert, for example an external image, and leaves the content unchanged. It wrote the answer into the content as text ([#347](https://github.com/lufox-digital/t3x-cowriter/issues/347)).
+
+- A new record that is not saved yet, for example a new accordion item, has no record context in the rich text editor. The Cowriter took another record of the same form, so an alternative text could get the language of that record ([#345](https://github.com/lufox-digital/t3x-cowriter/issues/345)).
+
+- "Add reference page" is disabled while ten pages are in the list, and a text says why. The dialog accepted more pages than the server, which then refused the request ([#344](https://github.com/lufox-digital/t3x-cowriter/issues/344)).
+
+- The content of a page or of the editor stays inside its marked part of a task request, also when it holds the tags `<reference_context>` or `<editor_content>`. AI Cowriter neutralises these tags inside the content before it builds the prompt.
+
+- Every function of the Cowriter that calls a model says when the credit for the AI service is used up or a spending limit is reached, and that an administrator has to act. Editors read "Please try again later" or another general sentence before. The answer has the HTTP status 429 and `creditExhausted` (the task stream reports it in an event), so the editor offers no link to settings, and the inline suggestions stop asking until the page is reloaded. This needs nr-llm 0.56; with an older version the messages stay as they are.
+
 ## [3.28.14] - 2026-12-26
 
 ### Removed

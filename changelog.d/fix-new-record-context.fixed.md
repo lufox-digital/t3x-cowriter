@@ -1,1 +1,0 @@
-- A new record that is not saved yet, for example a new accordion item, has no record context in the rich text editor. The Cowriter took another record of the same form, so an alternative text could get the language of that record ([#345](https://github.com/lufox-digital/t3x-cowriter/issues/345)).

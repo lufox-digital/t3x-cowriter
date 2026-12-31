@@ -70,8 +70,8 @@ credit or raise the spending limit in the account at the provider; the module
 :guilabel:`AI` > :guilabel:`Setup` > :guilabel:`Providers` shows which provider is
 used. This is not the AI budget of an editor, which TYPO3 counts itself.
 
-The message needs a release of the LLM extension that reports used-up credit. With
-an older one the editor sees a general error message.
+The message needs version 0.56 or newer of the LLM extension. With an older one
+the editor sees a general error message.
 
 Rate limit exceeded
 ===================
