@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 use Netresearch\T3Cowriter\Service\SiteTranslationLanguages;
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 // The Sites module rebuilds a language from its form fields on save and drops
 // every key it has no field for, so the formality setting needs a field here
