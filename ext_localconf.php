@@ -16,7 +16,7 @@ use Netresearch\T3Cowriter\Form\FieldControl\VariantControl;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 /**
  * Register the Cowriter CKEditor preset.
